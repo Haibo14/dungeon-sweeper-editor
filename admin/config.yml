@@ -1388,12 +1388,12 @@ collections:
         label: "Esquive (%)"
         widget: "number"
         value_type: "int"
-        min: 0
+        min: -100
         max: 100
         step: 1
         required: false
         default: 0
-        hint: "Chance d'esquiver chaque attaque de monstre (équipement léger), cumulée avec les autres objets et les artéfacts, plafonnée. Vide = 0."
+        hint: "Chance d'esquiver chaque attaque de monstre (équipement léger), cumulée avec les autres objets et les artéfacts, plafonnée. Négative : malus (armure lourde), le total ne descend jamais sous 0. Vide = 0."
       - name: "block_chance"
         label: "Blocage (%)"
         widget: "number"
@@ -1454,6 +1454,76 @@ collections:
         required: false
         default: 0
         hint: "Points de chance tant que l'objet est porté (négatif : objet maudit), cumulés avec les autres objets et les artéfacts : de meilleures raretés pour tout ce qui est tiré. Affichés dans les stats ; 1 point = 10 de chance de la formule (collection « Chance »). Vide = 0."
+      - name: "traits"
+        label: "Traits"
+        label_singular: "Trait"
+        widget: "list"
+        required: false
+        hint: "Propriétés spéciales de l'armure : n'ajouter que celles qu'elle a, une seule de chaque sorte (la première compte)."
+        typeKey: "type"
+        types:
+          - name: "MagicTierStatTrait"
+            label: "Stat par palier de magie"
+            widget: "object"
+            hint: "Une stat qui grandit avec la magie : le montant pour chaque palier de magie rempli, en plus des stats fixes. Suit la magie en direct (une erreur la baisse)."
+            fields:
+              - name: "stat"
+                label: "Stat"
+                widget: "select"
+                required: false
+                default: "ARMOR"
+                hint: "Vide = armure. PV max : un palier gagné ajoute un PV vide, un palier perdu ramène les PV au max. Esquive : toujours plafonnée."
+                options:
+                  - label: "Armure"
+                    value: "ARMOR"
+                  - label: "Épines"
+                    value: "THORNS"
+                  - label: "PV max"
+                    value: "MAX_HEALTH"
+                  - label: "Déplacement"
+                    value: "MOVEMENT"
+                  - label: "Esquive (%)"
+                    value: "DODGE"
+              - name: "amount"
+                label: "Par palier rempli"
+                widget: "number"
+                value_type: "int"
+                min: 1
+                max: 99
+                step: 1
+                required: false
+                default: 1
+                hint: "Vide = 1."
+          - name: "GoldOnRoomClearedTrait"
+            label: "Or par salle terminée"
+            widget: "object"
+            hint: "Or donné à chaque salle terminée en déminant (départ, classique, boss) ; jamais pour un marchand, une salle des coffres ou une salle mystère."
+            fields:
+              - name: "amount"
+                label: "Or"
+                widget: "number"
+                value_type: "int"
+                min: 1
+                max: 99
+                step: 1
+                required: false
+                default: 1
+                hint: "Vide = 1."
+          - name: "DamagePerRoomKillTrait"
+            label: "Dégâts par monstre tué dans la salle"
+            widget: "object"
+            hint: "Dégâts en plus à chaque coup pour chaque monstre tué dans la salle en cours (invocations et divisions comprises), dès le combat en cours ; remis à 0 à chaque entrée dans une salle."
+            fields:
+              - name: "amount"
+                label: "Dégâts par monstre tué"
+                widget: "number"
+                value_type: "int"
+                min: 1
+                max: 99
+                step: 1
+                required: false
+                default: 1
+                hint: "Vide = 1."
       - name: "effects"
         label: "Effets de l'objet"
         label_singular: "Effet"

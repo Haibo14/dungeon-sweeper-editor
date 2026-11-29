@@ -1666,7 +1666,7 @@ collections:
         label: "Rareté"
         widget: "select"
         required: true
-        hint: "Une offre de fin d'étage tire d'abord une rareté (poids de rareté des « Récompenses de salle » de l'étage) ; un coffre de salle des coffres, avec ses propres poids. Toujours écrite (filtres et groupes de cette liste)."
+        hint: "Marchands, coffres et ange tirent d'abord une rareté selon la chance (collection « Chance »), puis un objet ou artéfact de cette rareté. Toujours écrite (filtres et groupes de cette liste)."
         options:
           - label: "Commun"
             value: "R0_COMMON"
@@ -4248,56 +4248,6 @@ collections:
             required: false
             default: 1
             hint: "0 = jamais d'éclats. Vide = 1."
-          - name: "common_weight"
-            label: "Poids : commun"
-            widget: "number"
-            value_type: "float"
-            min: 0
-            max: 100
-            step: 0.1
-            required: false
-            default: 60.0
-            hint: "Ignoré : la chance tire désormais les raretés (collection « Chance »). Ces poids seront retirés."
-          - name: "uncommon_weight"
-            label: "Poids : peu commun"
-            widget: "number"
-            value_type: "float"
-            min: 0
-            max: 100
-            step: 0.1
-            required: false
-            default: 25.0
-            hint: "Vide = 25."
-          - name: "rare_weight"
-            label: "Poids : rare"
-            widget: "number"
-            value_type: "float"
-            min: 0
-            max: 100
-            step: 0.1
-            required: false
-            default: 10.0
-            hint: "Vide = 10."
-          - name: "epic_weight"
-            label: "Poids : épique"
-            widget: "number"
-            value_type: "float"
-            min: 0
-            max: 100
-            step: 0.1
-            required: false
-            default: 4.0
-            hint: "Vide = 4."
-          - name: "legendary_weight"
-            label: "Poids : légendaire"
-            widget: "number"
-            value_type: "float"
-            min: 0
-            max: 100
-            step: 0.1
-            required: false
-            default: 1.0
-            hint: "Vide = 1."
       - name: "loot_items"
         label: "Équipement des marchands et salles des coffres"
         label_singular: "Objet"
@@ -4358,56 +4308,6 @@ collections:
             required: false
             default: 2
             hint: "Vide = 2."
-          - name: "common_weight"
-            label: "Poids : commun"
-            widget: "number"
-            value_type: "float"
-            min: 0
-            max: 100
-            step: 0.1
-            required: false
-            default: 60.0
-            hint: "Ignoré : la chance tire désormais les raretés (collection « Chance »). Ces poids seront retirés."
-          - name: "uncommon_weight"
-            label: "Poids : peu commun"
-            widget: "number"
-            value_type: "float"
-            min: 0
-            max: 100
-            step: 0.1
-            required: false
-            default: 25.0
-            hint: "Vide = 25."
-          - name: "rare_weight"
-            label: "Poids : rare"
-            widget: "number"
-            value_type: "float"
-            min: 0
-            max: 100
-            step: 0.1
-            required: false
-            default: 10.0
-            hint: "Vide = 10."
-          - name: "epic_weight"
-            label: "Poids : épique"
-            widget: "number"
-            value_type: "float"
-            min: 0
-            max: 100
-            step: 0.1
-            required: false
-            default: 4.0
-            hint: "Vide = 4."
-          - name: "legendary_weight"
-            label: "Poids : légendaire"
-            widget: "number"
-            value_type: "float"
-            min: 0
-            max: 100
-            step: 0.1
-            required: false
-            default: 1.0
-            hint: "Vide = 1."
       - name: "chest_rooms"
         label: "Salles des coffres"
         label_singular: "Salle des coffres"
@@ -4450,56 +4350,6 @@ collections:
             required: false
             default: 1
             hint: "De la sorte de la salle, jamais deux fois la même (plus avec l'artéfact « récompenses en plus »). Vide = 1."
-          - name: "common_weight"
-            label: "Poids : commun"
-            widget: "number"
-            value_type: "float"
-            min: 0
-            max: 100
-            step: 0.1
-            required: false
-            default: 60.0
-            hint: "Ignoré : la chance tire désormais les raretés (collection « Chance »). Ces poids seront retirés."
-          - name: "uncommon_weight"
-            label: "Poids : peu commun"
-            widget: "number"
-            value_type: "float"
-            min: 0
-            max: 100
-            step: 0.1
-            required: false
-            default: 25.0
-            hint: "Vide = 25."
-          - name: "rare_weight"
-            label: "Poids : rare"
-            widget: "number"
-            value_type: "float"
-            min: 0
-            max: 100
-            step: 0.1
-            required: false
-            default: 10.0
-            hint: "Vide = 10."
-          - name: "epic_weight"
-            label: "Poids : épique"
-            widget: "number"
-            value_type: "float"
-            min: 0
-            max: 100
-            step: 0.1
-            required: false
-            default: 4.0
-            hint: "Vide = 4."
-          - name: "legendary_weight"
-            label: "Poids : légendaire"
-            widget: "number"
-            value_type: "float"
-            min: 0
-            max: 100
-            step: 0.1
-            required: false
-            default: 1.0
-            hint: "Vide = 1."
       - name: "mystery_rooms"
         label: "Salles mystères"
         label_singular: "Salle mystère"
@@ -4553,56 +4403,6 @@ collections:
             required: false
             default: 1
             hint: "Puzzle seulement. Vide = 1."
-          - name: "common_weight"
-            label: "Coffre du puzzle : poids commun"
-            widget: "number"
-            value_type: "float"
-            min: 0
-            max: 100
-            step: 0.1
-            required: false
-            default: 0.0
-            hint: "Ignoré : la chance tire désormais les raretés (collection « Chance »). Ces poids seront retirés."
-          - name: "uncommon_weight"
-            label: "Coffre du puzzle : poids peu commun"
-            widget: "number"
-            value_type: "float"
-            min: 0
-            max: 100
-            step: 0.1
-            required: false
-            default: 40.0
-            hint: "Vide = 40."
-          - name: "rare_weight"
-            label: "Coffre du puzzle : poids rare"
-            widget: "number"
-            value_type: "float"
-            min: 0
-            max: 100
-            step: 0.1
-            required: false
-            default: 40.0
-            hint: "Vide = 40."
-          - name: "epic_weight"
-            label: "Coffre du puzzle : poids épique"
-            widget: "number"
-            value_type: "float"
-            min: 0
-            max: 100
-            step: 0.1
-            required: false
-            default: 15.0
-            hint: "Vide = 15."
-          - name: "legendary_weight"
-            label: "Coffre du puzzle : poids légendaire"
-            widget: "number"
-            value_type: "float"
-            min: 0
-            max: 100
-            step: 0.1
-            required: false
-            default: 5.0
-            hint: "Vide = 5."
   - name: "biomes"
     label: "Biomes"
     icon: "forest"

@@ -4334,20 +4334,9 @@ collections:
         widget: "list"
         required: false
         collapsed: true
-        hint: "Une salle de marchand par entrée, chacune avec sa spécialité ; chaque marchand vend aussi des potions. Vide = pas de marchand."
-        summary: "{{fields.specialty}} ({{fields.item_count}} + {{fields.potion_count}} potions)"
+        hint: "Une salle de marchand par entrée (un seul par étage dans le jeu) : il vend des armes, des armures et des potions. Vide = pas de marchand."
+        summary: "{{fields.weapon_count}} arme(s), {{fields.armor_count}} armure(s), {{fields.potion_count}} potion(s)"
         fields:
-          - name: "specialty"
-            label: "Spécialité"
-            widget: "select"
-            required: false
-            default: "WEAPONS"
-            hint: "Ce qu'il vend en plus des potions : des armes (toutes différentes) ou des armures de tête, torse, jambes et pieds (une par emplacement au plus). Vide = armes."
-            options:
-              - label: "Armes"
-                value: "WEAPONS"
-              - label: "Équipements (armures)"
-                value: "ARMORS"
           - name: "room_size"
             label: "Taille de la salle"
             widget: "number"
@@ -4358,16 +4347,26 @@ collections:
             required: false
             default: 5
             hint: "En cases. Vide = 5."
-          - name: "item_count"
-            label: "Biens en vente"
+          - name: "weapon_count"
+            label: "Armes en vente"
             widget: "number"
             value_type: "int"
             min: 0
             max: 10
             step: 1
             required: false
-            default: 3
-            hint: "Armes ou armures de sa spécialité, jamais deux fois le même (armures : jamais deux du même emplacement). Prix : achat de leur rareté. Vide = 3."
+            default: 1
+            hint: "Toutes différentes, moins s'il n'y en a pas assez. Prix : achat de leur rareté. Vide = 1."
+          - name: "armor_count"
+            label: "Armures en vente"
+            widget: "number"
+            value_type: "int"
+            min: 0
+            max: 4
+            step: 1
+            required: false
+            default: 2
+            hint: "Armures de tête, torse, jambes et pieds, jamais deux du même emplacement (4 au plus). Prix : achat de leur rareté. Vide = 2."
           - name: "potion_count"
             label: "Potions en vente"
             widget: "number"
@@ -4376,8 +4375,8 @@ collections:
             max: 10
             step: 1
             required: false
-            default: 2
-            hint: "Vide = 2."
+            default: 1
+            hint: "La même potion peut sortir deux fois. Vide = 1."
       - name: "chest_rooms"
         label: "Salles des coffres"
         label_singular: "Salle des coffres"

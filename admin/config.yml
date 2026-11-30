@@ -1051,6 +1051,38 @@ collections:
             widget: "object"
             hint: "Chaque coup (ricochets et zone compris) fait 1 dégât de plus par palier de magie rempli."
             fields: []
+          - name: "WeaponMagicTierTrait"
+            label: "Règle par palier de magie"
+            widget: "object"
+            hint: "Une règle de combat qui grandit avec la magie : le montant pour chaque palier de magie rempli, en plus de la valeur de l'arme. Suit la magie en direct (une erreur la baisse)."
+            fields:
+              - name: "stat"
+                label: "Règle"
+                widget: "select"
+                required: false
+                default: "TARGETS"
+                hint: "Vide = cibles. Vulnérabilité : donnée par chaque coup direct du joueur (pas les ricochets ni la zone)."
+                options:
+                  - label: "Cibles"
+                    value: "TARGETS"
+                  - label: "Ricochets"
+                    value: "RICOCHETS"
+                  - label: "Vulnérabilité"
+                    value: "WEAKNESS"
+                  - label: "Premier coup (dégâts)"
+                    value: "OPENING_HIT"
+                  - label: "Bouclier par attaque"
+                    value: "SHIELD_GAIN"
+              - name: "amount"
+                label: "Par palier rempli"
+                widget: "number"
+                value_type: "int"
+                min: 1
+                max: 9
+                step: 1
+                required: false
+                default: 1
+                hint: "Vide = 1."
           - name: "MagicPowerTrait"
             label: "Paliers de magie"
             widget: "object"

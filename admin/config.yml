@@ -4350,6 +4350,16 @@ collections:
             required: false
             default: 1
             hint: "0 = jamais d'éclats. Vide = 1."
+          - name: "boss_light_shards"
+            label: "Éclats de lumière du boss"
+            widget: "number"
+            value_type: "int"
+            min: 0
+            max: 9999
+            step: 1
+            required: false
+            default: 0
+            hint: "Éclats lâchés aux pieds du boss vaincu, en plus de la récompense de salle. 0 ou vide = rien."
       - name: "loot_items"
         label: "Équipement des marchands et salles des coffres"
         label_singular: "Objet"

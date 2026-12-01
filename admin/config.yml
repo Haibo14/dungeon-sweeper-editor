@@ -182,6 +182,21 @@ collections:
                 required: false
                 default: 1
                 hint: "Vide = 1."
+          - name: "MagicGainPassive"
+            label: "Gain de magie"
+            widget: "object"
+            hint: "Magie en plus pour chaque case sûre révélée, ajoutée au point de base, à celle de l'équipement et des artéfacts."
+            fields:
+              - name: "amount"
+                label: "Gain"
+                widget: "number"
+                value_type: "int"
+                min: 1
+                max: 9
+                step: 1
+                required: false
+                default: 1
+                hint: "Points de magie par case. Vide = 1."
       - name: "starting_weapon"
         label: "Arme de départ"
         widget: "relation"

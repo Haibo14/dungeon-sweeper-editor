@@ -71,7 +71,7 @@ collections:
           - name: "ArmorPassive"
             label: "Armure naturelle"
             widget: "object"
-            hint: "Armure ajoutée à celle de l'équipement : autant de points de bouclier en plus avant la première attaque de chaque combat (2 points = 1 cœur)."
+            hint: "Armure ajoutée à celle de l'équipement : autant de points de bouclier en plus avant la première attaque de chaque combat (1 point = 1 cœur)."
             fields:
               - name: "amount"
                 label: "Armure"
@@ -286,7 +286,7 @@ collections:
             max: 99
             step: 1
             required: true
-            hint: "1 point = un demi-cœur. Toujours écrit (défaut du script : 3)."
+            hint: "1 point = 1 cœur. Toujours écrit (défaut du script : 3)."
           - name: "attack"
             label: "Attaque à mains nues"
             widget: "object"
@@ -1425,7 +1425,7 @@ collections:
         step: 1
         required: false
         default: 0
-        hint: "En points de vie (1 point = un demi-cœur), tant que l'armure est portée. Vide = 0."
+        hint: "En points de vie (1 point = 1 cœur), tant que l'armure est portée. Vide = 0."
       - name: "armor"
         label: "Armure"
         widget: "number"
@@ -1836,7 +1836,7 @@ collections:
           - name: "MaxHealthArtifactEffect"
             label: "Immédiat : PV max"
             widget: "object"
-            hint: "PV max gagnés pour toujours (1 = un demi-cœur), soignés aussi en le prenant."
+            hint: "PV max gagnés pour toujours (1 = 1 cœur), soignés aussi en le prenant."
             fields:
               - name: "amount"
                 label: "Montant"
@@ -2399,7 +2399,7 @@ collections:
         step: 1
         required: false
         default: 0
-        hint: "PV rendus, sans dépasser le maximum (1 = un demi-cœur). Vide = 0."
+        hint: "PV rendus, sans dépasser le maximum (1 = 1 cœur). Vide = 0."
       - name: "shield"
         label: "Bouclier durable"
         widget: "number"

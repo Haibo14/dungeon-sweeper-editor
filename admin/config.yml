@@ -961,6 +961,21 @@ collections:
                 required: false
                 default: 1
                 hint: "Vide = 1."
+          - name: "OneShotTrait"
+            label: "Coup fatal"
+            widget: "object"
+            hint: "Après chaque coup direct (pas les ricochets, l'éclaboussure ni l'écho), une chance par palier de magie rempli de tuer la cible d'un coup, bouclier et résistance ignorés. Jamais sur un boss ; tirage lissé comme l'esquive."
+            fields:
+              - name: "chance_per_tier"
+                label: "Chance par palier (%)"
+                widget: "number"
+                value_type: "int"
+                min: 1
+                max: 100
+                step: 1
+                required: false
+                default: 10
+                hint: "Par palier de magie rempli, plafonnée à 100 %. Vide = 10."
           - name: "OpeningHitTrait"
             label: "Premier coup"
             widget: "object"

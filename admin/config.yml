@@ -4111,6 +4111,14 @@ collections:
             options:
               - label: "luck_settings"
                 value: "luck/luck_settings"
+          - name: "difficulty_settings"
+            label: "Paliers de difficulté"
+            widget: "select"
+            required: false
+            hint: "Densité de dangers de chaque étage et éclats de lumière en plus par boss, pour chaque palier de difficulté (collection « Difficulté »). Vide = un seul palier, densité par défaut du script (0,15)."
+            options:
+              - label: "difficulty_settings"
+                value: "difficulty/difficulty_settings"
           - name: "artifacts"
             label: "Artéfacts proposés"
             label_singular: "Artéfact"
@@ -4209,16 +4217,6 @@ collections:
         required: false
         default: 12
         hint: "Vide = 12."
-      - name: "mine_density"
-        label: "Densité de dangers"
-        widget: "number"
-        value_type: "float"
-        min: 0
-        max: 0.5
-        step: 0.01
-        required: false
-        default: 0.15
-        hint: "Part des cases d'une salle qui portent un danger (0.15 = 15 %). Vide = 0.15."
       - name: "max_monsters_per_group"
         label: "Monstres max par combat"
         widget: "number"
@@ -4965,6 +4963,26 @@ collections:
             step: 1
             required: true
             hint: "Or ajouté au prix du reroll par chaque reroll déjà fait chez ce marchand (chaque marchand compte les siens). Toujours écrit (défaut du script : 1)."
+  - name: "difficulty"
+    label: "Difficulté"
+    icon: "trending_up"
+    description: "Paliers de difficulté choisis sur l'écran du héros (DS-152) : densité de dangers de chaque étage et éclats de lumière en plus par boss vaincu ; format : docs/data/format-player.md du dépôt du jeu. Un seul fichier, data/difficulty/difficulty_settings.json."
+    format: "json"
+    files:
+      - name: "difficulty_settings"
+        label: "Paliers de difficulté"
+        file: "data/difficulty/difficulty_settings.json"
+        fields:
+          - name: "design_notes"
+            label: "À implémenter"
+            widget: "text"
+            required: false
+            hint: "Ce que les effets existants ne savent pas faire, en langage naturel. Jamais lu par le jeu : Claude le lit avec /implement-pending, puis vide le champ une fois implémenté."
+          - name: "tiers"
+            label: "Paliers"
+            widget: "difficulty-table"
+            required: true
+            hint: "Une ligne par palier (0 = le plus facile, toujours ouvert ; chacun s'ouvre une fois une partie gagnée au précédent), une colonne par étage du donjon, dans l'ordre : part des cases d'une salle qui portent un danger (0.15 = 15 %, de 0 à 0.5). Puis les éclats de lumière ajoutés à ceux que lâche chaque boss vaincu. « Dangers » : ce que le jeu affiche sous le palier (dangers en plus qu'au palier 0, sur tout le donjon). Autant d'étages que le donjon (vérifié par les données). Les salles de boss gardent leur propre densité."
   - name: "luck"
     label: "Chance"
     icon: "casino"

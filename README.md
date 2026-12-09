@@ -33,6 +33,11 @@ la collection « Donjon »), réglages du donjon (`data/dungeon/dungeon.json`), 
   cliquable des puzzles, chiffres, contrôle d'une solution unique), écrit à la
   main sans dépendance. Il recopie `PuzzleData.get_errors()` et
   `PuzzleSolver.count_solutions()` du jeu : les garder en phase.
+- `admin/difficulty-table-widget.js` : notre type de champ `difficulty-table`
+  (paliers de difficulté en tableau : une ligne par palier, une colonne par
+  étage, puis les éclats en plus par boss), sans dépendance. Il recopie
+  `DifficultySettings.get_errors()` et `get_extra_hazard_percent()` du jeu :
+  les garder en phase.
 - `admin/vendor/immutable.es.js` : Immutable.js **5.1.9** (licence MIT,
   `admin/vendor/immutable.LICENSE.txt`). Sveltia l'importe depuis
   `unpkg.com/immutable@5.1.9/dist/immutable.es.js` dès qu'un type de champ

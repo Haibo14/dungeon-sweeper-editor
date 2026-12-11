@@ -84,20 +84,20 @@ collections:
                 default: 1
                 hint: "Points d'armure. Vide = 1."
           - name: "DodgePassive"
-            label: "Esquive naturelle (%)"
+            label: "Esquive naturelle (points)"
             widget: "object"
-            hint: "Chance d'esquiver chaque attaque de monstre, même sans équipement, ajoutée à celle de l'armure et des artéfacts (total plafonné)."
+            hint: "Points d'esquive contre chaque attaque de monstre, même sans équipement, ajoutés à ceux de l'armure et des artéfacts (total plafonné)."
             fields:
               - name: "amount"
-                label: "Chance (%)"
+                label: "Points"
                 widget: "number"
                 value_type: "int"
                 min: 1
-                max: 100
+                max: 10
                 step: 1
                 required: false
                 default: 1
-                hint: "En pourcents. Vide = 1."
+                hint: "1 point = 10 %, 3 = 27 %, 5 = 41 %, 10 = 65 % (chaque point multiplie la chance d'être touché par le facteur du joueur, 0,9). Vide = 1."
           - name: "ResistanceAfterAttackPassive"
             label: "Résistance après l'attaque"
             widget: "object"
@@ -472,6 +472,26 @@ collections:
             step: 1
             required: true
             hint: "Points de magie d'un palier : chaque case sûre révélée donne 1 point (plus le gain de magie des objets et artéfacts), chaque erreur divise la magie par deux. Toujours écrite (défaut du script : 25)."
+          - name: "avoid_factor"
+            label: "Facteur d'esquive par point"
+            widget: "number"
+            value_type: "float"
+            min: 0.5
+            max: 0.99
+            step: 0.01
+            required: false
+            default: 0.9
+            hint: "Chaque point d'esquive, de parade ou de blocage multiplie par ce facteur la chance d'être touché : chance d'éviter = 1 − facteur ^ points. Plus il est bas, plus chaque point compte. Vide = 0,9."
+          - name: "max_avoid_points"
+            label: "Esquive, parade, blocage : points au plus"
+            widget: "number"
+            value_type: "int"
+            min: 1
+            max: 20
+            step: 1
+            required: false
+            default: 10
+            hint: "Plafond de chacune des trois, après tous les bonus et malus (10 points ≈ 65 % avec le facteur 0,9). Vide = 10."
           - name: "reveal_range"
             label: "Portée de révélation"
             widget: "number"
@@ -999,18 +1019,18 @@ collections:
           - name: "ParryTrait"
             label: "Parade"
             widget: "object"
-            hint: "Chance de parer chaque attaque d'un monstre (cumulée avec les artéfacts, plafonnée)."
+            hint: "Points de parade contre chaque attaque d'un monstre (cumulés avec les artéfacts, plafonnés)."
             fields:
-              - name: "chance"
-                label: "Chance (%)"
+              - name: "amount"
+                label: "Points"
                 widget: "number"
                 value_type: "int"
                 min: 1
-                max: 100
+                max: 10
                 step: 1
                 required: false
                 default: 1
-                hint: "Vide = 1."
+                hint: "1 point = 10 %, 3 = 27 %, 5 = 41 %, 10 = 65 % (chaque point multiplie la chance d'être touché par le facteur du joueur, 0,9). Vide = 1."
           - name: "ShieldGainTrait"
             label: "Bouclier par frappe"
             widget: "object"
@@ -1446,26 +1466,26 @@ collections:
         required: false
         default: 0
         hint: "Retirée de chaque coup reçu, jamais en dessous de 1 dégât. Vide = 0."
-      - name: "dodge_chance"
-        label: "Esquive (%)"
+      - name: "dodge"
+        label: "Esquive (points)"
         widget: "number"
         value_type: "int"
-        min: -100
-        max: 100
+        min: -10
+        max: 10
         step: 1
         required: false
         default: 0
-        hint: "Chance d'esquiver chaque attaque de monstre (équipement léger), cumulée avec les autres objets et les artéfacts, plafonnée. Négative : malus (armure lourde), le total ne descend jamais sous 0. Vide = 0."
-      - name: "block_chance"
-        label: "Blocage (%)"
+        hint: "Points d'esquive contre chaque attaque de monstre (équipement léger), cumulés avec les autres objets et les artéfacts, plafonnés. 1 point = 10 %, 3 = 27 %, 5 = 41 %, 10 = 65 % (chaque point multiplie la chance d'être touché par le facteur du joueur, 0,9). Négatifs : malus (armure lourde), le total ne descend jamais sous 0. Vide = 0."
+      - name: "block"
+        label: "Blocage (points)"
         widget: "number"
         value_type: "int"
         min: 0
-        max: 100
+        max: 10
         step: 1
         required: false
         default: 0
-        hint: "Chance de bloquer chaque attaque de monstre (armure lourde), cumulée avec les autres objets et les artéfacts, plafonnée. Vide = 0."
+        hint: "Points de blocage contre chaque attaque de monstre (armure lourde), cumulés avec les autres objets et les artéfacts, plafonnés. 1 point = 10 %, 3 = 27 %, 5 = 41 %, 10 = 65 % (chaque point multiplie la chance d'être touché par le facteur du joueur, 0,9). Vide = 0."
       - name: "thorns"
         label: "Épines"
         widget: "number"
@@ -1534,7 +1554,7 @@ collections:
                 widget: "select"
                 required: false
                 default: "ARMOR"
-                hint: "Vide = armure. PV max : un palier gagné ajoute un PV vide, un palier perdu ramène les PV au max. Esquive : toujours plafonnée."
+                hint: "Vide = armure. PV max : un palier gagné ajoute un PV vide, un palier perdu ramène les PV au max. Esquive : en points, toujours plafonnée."
                 options:
                   - label: "Armure"
                     value: "ARMOR"
@@ -1544,7 +1564,7 @@ collections:
                     value: "MAX_HEALTH"
                   - label: "Déplacement"
                     value: "MOVEMENT"
-                  - label: "Esquive (%)"
+                  - label: "Esquive (points)"
                     value: "DODGE"
               - name: "amount"
                 label: "Par palier rempli"
@@ -1969,50 +1989,50 @@ collections:
                 default: 1
                 hint: "Vide = 1."
           - name: "DodgeArtifactEffect"
-            label: "Passif : esquive (%)"
+            label: "Passif : esquive (points)"
             widget: "object"
-            hint: "Chance d'esquiver chaque attaque, ajoutée à celle de l'armure (total plafonné)."
+            hint: "Points d'esquive contre chaque attaque, ajoutés à ceux de l'armure (total plafonné)."
             fields:
               - name: "amount"
-                label: "Chance (%)"
+                label: "Points"
                 widget: "number"
                 value_type: "int"
                 min: 1
-                max: 100
+                max: 10
                 step: 1
                 required: false
                 default: 1
-                hint: "Vide = 1."
+                hint: "1 point = 10 %, 3 = 27 %, 5 = 41 %, 10 = 65 % (chaque point multiplie la chance d'être touché par le facteur du joueur, 0,9). Vide = 1."
           - name: "BlockArtifactEffect"
-            label: "Passif : blocage (%)"
+            label: "Passif : blocage (points)"
             widget: "object"
-            hint: "Chance de bloquer chaque attaque, ajoutée à celle de l'armure (total plafonné)."
+            hint: "Points de blocage contre chaque attaque, ajoutés à ceux de l'armure (total plafonné)."
             fields:
               - name: "amount"
-                label: "Chance (%)"
+                label: "Points"
                 widget: "number"
                 value_type: "int"
                 min: 1
-                max: 100
+                max: 10
                 step: 1
                 required: false
                 default: 1
-                hint: "Vide = 1."
+                hint: "1 point = 10 %, 3 = 27 %, 5 = 41 %, 10 = 65 % (chaque point multiplie la chance d'être touché par le facteur du joueur, 0,9). Vide = 1."
           - name: "ParryArtifactEffect"
-            label: "Passif : parade (%)"
+            label: "Passif : parade (points)"
             widget: "object"
-            hint: "Chance de parer chaque attaque, ajoutée à celle de l'arme (total plafonné)."
+            hint: "Points de parade contre chaque attaque, ajoutés à ceux de l'arme (total plafonné)."
             fields:
               - name: "amount"
-                label: "Chance (%)"
+                label: "Points"
                 widget: "number"
                 value_type: "int"
                 min: 1
-                max: 100
+                max: 10
                 step: 1
                 required: false
                 default: 1
-                hint: "Vide = 1."
+                hint: "1 point = 10 %, 3 = 27 %, 5 = 41 %, 10 = 65 % (chaque point multiplie la chance d'être touché par le facteur du joueur, 0,9). Vide = 1."
           - name: "FirstHitArtifactEffect"
             label: "Passif : premier coup"
             widget: "object"

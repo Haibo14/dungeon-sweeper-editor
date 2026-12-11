@@ -1123,6 +1123,8 @@ collections:
                     value: "OPENING_HIT"
                   - label: "Bouclier par attaque"
                     value: "SHIELD_GAIN"
+                  - label: "Parade"
+                    value: "PARRY"
               - name: "amount"
                 label: "Par palier rempli"
                 widget: "number"

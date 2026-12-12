@@ -44,6 +44,11 @@ la collection « Donjon »), réglages du donjon (`data/dungeon/dungeon.json`), 
   surlignées), sans dépendance. Il suit les bornes de
   `schema/monster_tier.schema.json` et les sortes d'effets du jeu : les garder
   en phase. Le format écrit ne change pas.
+- `admin/trap-tier-table-widget.js` : notre type de champ `trap-tier-table`
+  (paliers des pièges en tableau, sur le modèle du précédent : une colonne
+  par palier, une ligne par effet, case à cocher pour les effets sans
+  montant), sans dépendance. Liste vide permise (effets du piège à tous les
+  paliers). Mêmes bornes et sortes d'effets à garder en phase.
 - `admin/vendor/immutable.es.js` : Immutable.js **5.1.9** (licence MIT,
   `admin/vendor/immutable.LICENSE.txt`). Sveltia l'importe depuis
   `unpkg.com/immutable@5.1.9/dist/immutable.es.js` dès qu'un type de champ

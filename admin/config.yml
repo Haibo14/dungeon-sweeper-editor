@@ -294,11 +294,6 @@ collections:
             collapsed: false
             hint: "Ce que fait le personnage à chaque tour de combat sans arme ; une arme équipée la remplace. Vide = le personnage n'attaque pas."
             fields:
-              - name: "display_name"
-                label: "Nom de l'attaque"
-                widget: "string"
-                required: false
-                hint: "Vide = \"Attack\"."
               - name: "effects"
                 label: "Effets de l'attaque"
                 label_singular: "Effet"
@@ -726,11 +721,6 @@ collections:
         collapsed: false
         hint: "Ce que fait le personnage à chaque tour de combat. Vide = attaque du personnage sans arme."
         fields:
-          - name: "display_name"
-            label: "Nom de l'attaque"
-            widget: "string"
-            required: false
-            hint: "Vide = \"Attack\"."
           - name: "effects"
             label: "Effets de l'attaque"
             label_singular: "Effet"
@@ -2624,13 +2614,7 @@ collections:
             widget: "list"
             required: false
             hint: "À chaque tour de combat, le monstre utilise ses attaques dans l'ordre, puis recommence."
-            summary: "{{fields.display_name}}"
             fields:
-              - name: "display_name"
-                label: "Nom de l'attaque"
-                widget: "string"
-                required: false
-                hint: "Vide = \"Attack\"."
               - name: "effects"
                 label: "Effets de l'attaque"
                 label_singular: "Effet"
@@ -3065,13 +3049,7 @@ collections:
         widget: "list"
         required: false
         hint: "À chaque tour de combat, le monstre utilise ses attaques dans l'ordre, puis recommence."
-        summary: "{{fields.display_name}}"
         fields:
-          - name: "display_name"
-            label: "Nom de l'attaque"
-            widget: "string"
-            required: false
-            hint: "Vide = \"Attack\"."
           - name: "effects"
             label: "Effets de l'attaque"
             label_singular: "Effet"

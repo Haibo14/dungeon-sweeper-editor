@@ -38,6 +38,12 @@ la collection « Donjon »), réglages du donjon (`data/dungeon/dungeon.json`), 
   étage, puis les éclats en plus par boss), sans dépendance. Il recopie
   `DifficultySettings.get_errors()` et `get_extra_hazard_percent()` du jeu :
   les garder en phase.
+- `admin/monster-tier-table-widget.js` : notre type de champ
+  `monster-tier-table` (paliers des monstres en tableau : une colonne par
+  palier, une ligne par stat puis par effet d'attaque, cases changées
+  surlignées), sans dépendance. Il suit les bornes de
+  `schema/monster_tier.schema.json` et les sortes d'effets du jeu : les garder
+  en phase. Le format écrit ne change pas.
 - `admin/vendor/immutable.es.js` : Immutable.js **5.1.9** (licence MIT,
   `admin/vendor/immutable.LICENSE.txt`). Sveltia l'importe depuis
   `unpkg.com/immutable@5.1.9/dist/immutable.es.js` dès qu'un type de champ

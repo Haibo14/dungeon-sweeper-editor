@@ -3179,13 +3179,13 @@ collections:
       - name: "room_trap"
         label: "Piège de la salle"
         widget: "relation"
-        collection: "traps"
-        value_field: "traps/{{slug}}"
+        collection: "boss_traps"
+        value_field: "traps/boss/{{slug}}"
         display_fields:
           - "display_name"
         dropdown_threshold: 0
         required: false
-        hint: "Tous les pièges de la salle du boss deviennent celui-ci (au palier de l'étage), les monstres restent ceux du biome (collection « Pièges » ; mettre son poids à 0 pour qu'il ne sorte jamais ailleurs). Vide = les pièges du biome."
+        hint: "Tous les pièges de la salle du boss deviennent celui-ci (au palier de l'étage), les monstres restent ceux du biome (collection « Pièges de boss »). Vide = les pièges du biome."
       - name: "room_traps"
         label: "Pièges de la salle (avec poids)"
         label_singular: "Piège de la salle"
@@ -3202,13 +3202,13 @@ collections:
               - name: "trap"
                 label: "Piège"
                 widget: "relation"
-                collection: "traps"
-                value_field: "traps/{{slug}}"
+                collection: "boss_traps"
+                value_field: "traps/boss/{{slug}}"
                 display_fields:
                   - "display_name"
                 dropdown_threshold: 0
                 required: true
-                hint: "Collection « Pièges » ; mettre son poids d'apparition à 0 pour qu'il ne sorte jamais ailleurs."
+                hint: "Collection « Pièges de boss »."
               - name: "weight"
                 label: "Poids"
                 widget: "number"
@@ -3249,14 +3249,14 @@ collections:
     label: "Pièges"
     icon: "warning"
     label_singular: "Piège"
-    description: "Pièges du jeu : un fichier JSON par piège (format : docs/data.md du dépôt du jeu). Un nouveau piège n'apparaît que dans les biomes qui le listent. Ses effets peuvent être réglés par palier d'étage (« Paliers »)."
+    description: "Pièges du jeu : un fichier JSON par piège (format : docs/data.md du dépôt du jeu). Un nouveau piège n'apparaît que dans les biomes qui le listent. Ses effets peuvent être réglés par palier d'étage (« Paliers »). Les pièges propres à la salle d'un boss sont dans « Pièges de boss »."
     folder: "data/traps"
     extension: "json"
     format: "json"
     create: true
     identifier_field: "display_name"
     summary: "{{display_name}}"
-    fields:
+    fields: &trap_fields
       - name: "design_notes"
         label: "À implémenter"
         widget: "text"
@@ -3498,6 +3498,18 @@ collections:
         required: false
         default: 1.0
         hint: "Seulement pour un étage sans sa propre liste de dangers (aucun aujourd'hui) : chances relatives parmi les pièges, 0 = jamais. Vide = 1."
+  - name: "boss_traps"
+    label: "Pièges de boss"
+    icon: "warning"
+    label_singular: "Piège de boss"
+    description: "Pièges propres à la salle d'un boss (« Piège de la salle » ou « Pièges de la salle » d'un boss) : un fichier JSON par piège dans data/traps/boss. Jamais tirés ailleurs : seul un boss les choisit. Mêmes champs que « Pièges »."
+    folder: "data/traps/boss"
+    extension: "json"
+    format: "json"
+    create: true
+    identifier_field: "display_name"
+    summary: "{{display_name}}"
+    fields: *trap_fields
   - divider: true
   - name: "dungeon"
     label: "Donjon"

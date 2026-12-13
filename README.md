@@ -30,9 +30,10 @@ la collection « Donjon »), réglages du donjon (`data/dungeon/dungeon.json`), 
   dans le dépôt plutôt que chargé depuis un CDN (un script externe modifié
   pourrait voler le token GitHub).
 - `admin/puzzle-grid-widget.js` : notre type de champ `puzzle-grid` (grille
-  cliquable des puzzles, chiffres, contrôle d'une solution unique), écrit à la
-  main sans dépendance. Il recopie `PuzzleData.get_errors()` et
-  `PuzzleSolver.count_solutions()` du jeu : les garder en phase.
+  cliquable des puzzles, deux sortes selon le champ « Sorte » : dangers et
+  contrôle d'une seule disposition, ou chiffres et cases sûres calculées ;
+  cases « ? »), écrit à la main sans dépendance. Il recopie
+  `PuzzleData.get_errors()` et `PuzzleSolver` du jeu : les garder en phase.
 - `admin/difficulty-table-widget.js` : notre type de champ `difficulty-table`
   (paliers de difficulté en tableau : une ligne par palier, une colonne par
   étage, puis les éclats en plus par boss), sans dépendance. Il recopie

@@ -4444,7 +4444,7 @@ collections:
     label: "Puzzles"
     icon: "extension"
     label_singular: "Puzzle"
-    description: "Schémas des salles puzzle (format : docs/data/format-mystery.md du dépôt du jeu). Chacun doit avoir une seule solution, le nombre de mines étant connu : la vérification des données le contrôle."
+    description: "Schémas des salles puzzle (format : docs/data/format-mystery.md du dépôt du jeu). Deux sortes : « Marquer les dangers » (une seule disposition des dangers d'après les chiffres ; le joueur pose ses drapeaux puis valide) et « Case sûre » (plusieurs dispositions possibles, au moins une case sans danger dans toutes ; le joueur ne révèle qu'une case). Le nombre de dangers n'est jamais donné au joueur. La vérification des données le contrôle."
     folder: "data/puzzles"
     extension: "json"
     format: "json"
@@ -4468,11 +4468,22 @@ collections:
         widget: "string"
         required: true
         hint: "Nom du schéma, affiché dans la liste des puzzles (jamais en jeu). Donne aussi le nom du fichier d'un nouveau puzzle (« Big cross » → big_cross.json)."
+      - name: "kind"
+        label: "Sorte"
+        widget: "select"
+        required: true
+        default: "MARK"
+        options:
+          - label: "Marquer les dangers (drapeaux puis Valider)"
+            value: "MARK"
+          - label: "Case sûre (une seule révélation)"
+            value: "SAFE"
+        hint: "Marquer les dangers : on dessine les dangers, les chiffres s'en déduisent. Case sûre : on dessine les chiffres, les cases sûres sont calculées. Changer de sorte convertit la grille. Absent d'un ancien fichier = Marquer les dangers."
       - name: "rows"
         label: "Grille"
         widget: "puzzle-grid"
         required: true
-        hint: "Cliquer sur une case pour changer sa sorte : révélée dès le départ (claire, avec son chiffre) → cachée sûre (grise) → mine (rouge). 5 × 5 au plus. Sous la grille : nombre de mines et vérification d'une solution unique (la même que celle des données). Écrit dans le fichier une ligne de texte par rangée : * mine, # cachée, . révélée."
+        hint: "Cliquer sur une case pour la changer (clic droit : dans l'autre sens). Marquer les dangers : révélée dès le départ (claire, avec son chiffre) → cachée sûre (grise) → danger (rouge) → « ? » (révélée sans chiffre). Case sûre : cachée (grise) → chiffre 1 à 8, puis 0 → « ? » ; les cases sûres quelle que soit la disposition sont en vert (✓). 5 × 5 au plus. Sous la grille : la vérification (la même que celle des données). Une case cachée loin de tout chiffre n'est jamais demandée au joueur. Écrit dans le fichier une ligne de texte par rangée : * danger, # cachée, . révélée, 0-8 chiffre, ? sans chiffre."
       - name: "weight"
         label: "Poids"
         widget: "number"

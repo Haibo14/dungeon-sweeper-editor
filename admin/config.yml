@@ -2494,6 +2494,16 @@ collections:
         required: false
         default: 0
         hint: "Prix de la potion chez le marchand (avant la remise des artéfacts, au moins 1). Vide = 0."
+      - name: "max_per_floor"
+        label: "Maximum par étage"
+        widget: "number"
+        value_type: "int"
+        min: 0
+        max: 99
+        step: 1
+        required: false
+        default: 0
+        hint: "Nombre de fois au plus où cette potion peut sortir sur un même étage, récompenses de salle et marchands ensemble (un reroll rend les invendues). 0 ou vide = sans limite."
   - divider: true
   - name: "monsters"
     label: "Monstres"

@@ -891,6 +891,16 @@ collections:
                 required: false
                 default: 2
                 hint: "Vide = 2."
+              - name: "chance_per_tier"
+                label: "Chance par palier (%)"
+                widget: "number"
+                value_type: "int"
+                min: 0
+                max: 100
+                step: 1
+                required: false
+                default: 0
+                hint: "Chance des coups après le premier, par palier de magie rempli (plafond 100 %), un tirage lissé par tour. Vide ou 0 = toujours. Lames doubles : 20."
           - name: "RecoveryTrait"
             label: "Récupération"
             widget: "object"

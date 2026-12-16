@@ -2788,6 +2788,12 @@ collections:
         required: false
         default: 1.0
         hint: "Seulement pour un étage sans sa propre liste de dangers (aucun aujourd'hui) : chances relatives parmi les monstres, 0 = jamais. Vide = 1."
+      - name: "budget"
+        label: "Budget"
+        widget: "budget-score"
+        budget_kind: "monsters"
+        required: false
+        hint: "Calcul seulement, jamais enregistré ni lu par le jeu : à chaque palier, somme des coûts de la collection « Budget » (PV, armure, résistance, déplacement et portée au-delà de 1, effets d'attaque en moyenne s'il y a plusieurs attaques, comportements), comparée au budget cible du palier (vert : dans la cible, rouge : au-dessus). Demande d'ouvrir l'aperçu une fois, seul à pouvoir lire la collection « Budget »."
   - name: "bosses"
     label: "Boss"
     icon: "crown"
@@ -4660,7 +4666,7 @@ collections:
   - name: "budget"
     label: "Budget"
     icon: "balance"
-    description: "Budget d'équilibrage, propre à l'éditeur (jamais lu par le jeu) : coût de chaque stat, effet et trait, et budget cible par rareté des armes, armures et artéfacts. Chaque arme, armure et artéfact affiche son budget dans son champ « Budget ». Format : docs/data/editor-budget.md du dépôt du jeu. Un seul fichier, editor_data/budget.json (hors de data/)."
+    description: "Budget d'équilibrage, propre à l'éditeur (jamais lu par le jeu) : coût de chaque stat, effet et trait, et budget cible par rareté des armes, armures et artéfacts, et par palier des monstres. Chaque arme, armure, artéfact et monstre affiche son budget dans son champ « Budget ». Format : docs/data/editor-budget.md du dépôt du jeu. Un seul fichier, editor_data/budget.json (hors de data/)."
     format: "json"
     files:
       - name: "budget"
@@ -4671,9 +4677,9 @@ collections:
             label: "Coûts"
             widget: "budget-costs"
             required: false
-            hint: "Points de budget de chaque stat, effet ou trait, multipliés par sa valeur dans l'objet (« par point », « par case »…) ou comptés une fois (« forfait »). Négatif pour un défaut (ex. récupération). Statuts : la cible ou le porteur comptent à part ; la durée ne compte pas. Portée des armes : seulement au-delà de 1. Règles par palier de magie : par stat."
+            hint: "Points de budget de chaque stat, effet ou trait, multipliés par sa valeur dans l'objet (« par point », « par case »…) ou comptés une fois (« forfait »). Négatif pour un défaut (ex. récupération). Statuts : la cible ou le porteur comptent à part ; la durée ne compte pas. Portée des armes : seulement au-delà de 1. Règles par palier de magie : par stat. Monstres : stats d'un palier (déplacement et portée au-delà de 1) ; les effets de leurs attaques prennent les coûts des effets."
           - name: "targets"
             label: "Budgets cibles"
             widget: "budget-targets"
             required: false
-            hint: "Budget visé par chaque rareté, pour chaque sorte d'objet : un objet au-dessus apparaît en rouge dans son champ « Budget »."
+            hint: "Budget visé par chaque rareté, pour chaque sorte d'objet, et par palier pour les monstres : au-dessus, le champ « Budget » est en rouge."

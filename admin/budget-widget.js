@@ -3,16 +3,16 @@
 //
 // - editor_data/budget.json of the game repository holds a cost for each stat,
 //   effect and trait ("costs") and a target budget for each kind of item and
-//   rarity ("targets"). It is edited in the "Budget" collection with the
+//   rarity, and for the monsters by tier ("targets"). It is edited in the "Budget" collection with the
 //   field types "budget-costs" and "budget-targets".
-// - The field type "budget-score", in weapons, armors and artifacts, adds up
-//   the budget of the item being edited and compares it to the target of its
-//   rarity. It never writes a value: the field stays empty and Sveltia leaves it
+// - The field type "budget-score", in weapons, armors, artifacts and monsters,
+//   adds up the budget of the entry being edited and compares it to the target
+//   of its rarity (of each of its tiers for a monster). It never writes a value: the field stays empty and Sveltia leaves it
 //   out of the file (omit_empty_optional_fields).
 //
 // A field of an entry cannot read another file in Sveltia 0.252.0: only preview
 // templates get getCollection(). The preview templates registered here for the
-// weapons, armors and artifacts keep it, then the budget-score field reads the
+// weapons, armors, artifacts and monsters keep it, then the budget-score field reads the
 // Budget collection with it. Until the preview has been shown once, the field
 // asks for it.
 //
@@ -29,6 +29,8 @@
     { id: "weapon_trait", label: "Traits d'arme" },
     { id: "armor_trait", label: "Traits d'armure" },
     { id: "artifact", label: "Effets d'artéfact" },
+    { id: "monster", label: "Stats de monstre (par palier)" },
+    { id: "monster_behavior", label: "Comportements de monstre" },
   ];
 
   // One cost each. "field": the value multiplied by the cost (null: a flat
@@ -134,14 +136,22 @@
     {"section": "artifact", "key": "TrapAvoidArtifactEffect", "label": "Donjon : pièges évités (%)", "field": "amount", "default": 1, "unit": "point"},
     {"section": "artifact", "key": "TrapDamageReductionArtifactEffect", "label": "Donjon : dégâts des pièges réduits", "field": "amount", "default": 1, "unit": "point"},
     {"section": "artifact", "key": "TrapsFlaggedArtifactEffect", "label": "Donjon : pièges marqués à l'entrée", "field": "amount", "default": 1, "unit": "point"},
+    // Monsters (follow-up of DS-193): stats of one tier, attack effects
+    // priced with the "effect" section, behaviors below.
+    {"section": "monster", "key": "monster.max_health", "label": "PV", "field": "amount", "default": 1, "unit": "point"},
+    {"section": "monster", "key": "monster.armor", "label": "Armure", "field": "amount", "default": 0, "unit": "point"},
+    {"section": "monster", "key": "monster.resistance", "label": "Résistance", "field": "amount", "default": 0, "unit": "point"},
+    {"section": "monster", "key": "monster.movement", "label": "Déplacement au-delà de 1", "field": "amount", "default": 1, "unit": "case"},
+    {"section": "monster", "key": "monster.attack_range", "label": "Portée d'attaque au-delà de 1", "field": "amount", "default": 1, "unit": "case"},
+    {"section": "monster_behavior", "key": "StealGoldBehavior.amount", "label": "Vol d'or : or fixe", "field": "amount", "default": 0, "unit": "or"},
+    {"section": "monster_behavior", "key": "StealGoldBehavior.percent", "label": "Vol d'or : % de l'or détenu", "field": "percent", "default": 0, "unit": "%"},
+    {"section": "monster_behavior", "key": "RageBehavior", "label": "Rage (force par coup)", "field": "amount", "default": 1, "unit": "point"},
+    {"section": "monster_behavior", "key": "SummonBehavior", "label": "Invocation (par monstre invoqué)", "field": "count", "default": 1, "unit": "monstre"},
+    {"section": "monster_behavior", "key": "SplitBehavior", "label": "Division (par monstre créé)", "field": "count", "default": 2, "unit": "monstre"},
+    {"section": "monster_behavior", "key": "PriorityTargetBehavior", "label": "Cible prioritaire", "field": null, "default": null, "unit": null},
   ];
   const BY_KEY = new Map(CATALOG.map((item) => [item.key, item]));
 
-  const KINDS = [
-    { id: "weapons", label: "Armes" },
-    { id: "armors", label: "Armures" },
-    { id: "artifacts", label: "Artéfacts" },
-  ];
   const RARITIES = [
     { value: "R0_COMMON", name: "Commun" },
     { value: "R1_UNCOMMON", name: "Peu commun" },
@@ -149,6 +159,19 @@
     { value: "R3_EPIC", name: "Épique" },
     { value: "R4_LEGENDARY", name: "Légendaire" },
   ];
+  // Monsters have no rarity: one target per tier of level (LevelData.tier).
+  const TIERS = [1, 2, 3, 4, 5].map((tier) => ({ value: `T${tier}`, name: `Palier ${tier}`, tier }));
+  // "levels": what the targets of the kind are given for.
+  const KINDS = [
+    { id: "weapons", label: "Armes", levels: RARITIES },
+    { id: "armors", label: "Armures", levels: RARITIES },
+    { id: "artifacts", label: "Artéfacts", levels: RARITIES },
+    { id: "monsters", label: "Monstres", levels: TIERS },
+  ];
+  const MONSTER_STATS = ["max_health", "armor", "resistance", "movement", "attack_range"];
+  // Stats counted beyond a base value (1 cell of movement or range is free).
+  const MONSTER_STAT_BASE = { movement: 1, attack_range: 1 };
+  const MONSTER_STAT_DEFAULT = { max_health: 1, armor: 0, resistance: 0, movement: 1, attack_range: 1 };
   const ARMOR_STATS = CATALOG.filter((item) => item.section === "armor").map((item) => item.key);
   // Defaults of the "stat" and "status" fields in the schemas.
   const DEFAULT_STAT = { WeaponMagicTierTrait: "TARGETS", MagicTierStatTrait: "ARMOR" };
@@ -176,13 +199,13 @@
     return result;
   }
 
-  // A target for each kind and rarity, 0 when missing.
+  // A target for each kind and rarity (tier for monsters), 0 when missing.
   function normalizeTargets(value) {
     const targets = plain(value) ?? {};
     const result = {};
     for (const kind of KINDS) {
       result[kind.id] = {};
-      for (const rarity of RARITIES) result[kind.id][rarity.value] = toNumber(targets[kind.id]?.[rarity.value]);
+      for (const level of kind.levels) result[kind.id][level.value] = toNumber(targets[kind.id]?.[level.value]);
     }
     return result;
   }
@@ -236,21 +259,91 @@
     return parts;
   }
 
-  // The budget of an item against the target of its rarity.
-  function computeBudget(kind, data, settings) {
+  function isSet(value) {
+    return value !== undefined && value !== null && value !== "";
+  }
+
+  // Tier entries of a monster, like MonsterData.at_tier(): as many as its
+  // longest list (stats or a behavior's tiers), at least one; past the end of
+  // a list, its last entry.
+  function monsterTierCount(data) {
+    let count = (plain(data.tiers) ?? []).length;
+    for (const behavior of plain(data.behaviors) ?? []) count = Math.max(count, (behavior?.tiers ?? []).length);
+    return Math.max(count, 1);
+  }
+
+  function atTier(list, tier) {
+    return list && list.length ? list[Math.min(tier, list.length) - 1] : null;
+  }
+
+  // The parts of a monster at one tier (1-based). Several attacks are used in
+  // turn: their effects count for their average.
+  function monsterParts(data, tier) {
     data = plain(data) ?? {};
-    const costs = normalizeCosts(settings?.costs);
-    const targets = normalizeTargets(settings?.targets);
-    const lines = itemParts(kind, data).map((part) => {
+    const stats = atTier(plain(data.tiers), tier) ?? data;
+    const parts = [];
+    for (const stat of MONSTER_STATS) {
+      const value = isSet(stats[stat]) ? toNumber(stats[stat]) : MONSTER_STAT_DEFAULT[stat];
+      const quantity = value - (MONSTER_STAT_BASE[stat] ?? 0);
+      if (quantity !== 0) parts.push({ key: `monster.${stat}`, quantity });
+    }
+    const attacks = (plain(stats.attacks) ?? []).filter(Boolean);
+    for (const attack of attacks) {
+      for (const effect of attack.effects ?? []) {
+        if (!effect || !effect.type) continue;
+        const key = effectKey(effect);
+        parts.push({ key, quantity: quantity(key, effect) / attacks.length });
+      }
+    }
+    for (const behavior of plain(data.behaviors) ?? []) {
+      if (!behavior || !behavior.type) continue;
+      if (behavior.type === "StealGoldBehavior") {
+        const values = atTier(behavior.tiers, tier) ?? behavior;
+        for (const field of ["amount", "percent"]) {
+          const value = toNumber(values[field]);
+          if (value !== 0) parts.push({ key: `StealGoldBehavior.${field}`, quantity: value });
+        }
+        continue;
+      }
+      parts.push({ key: behavior.type, quantity: quantity(behavior.type, behavior) });
+    }
+    return parts;
+  }
+
+  function priceParts(parts, costs) {
+    const lines = parts.map((part) => {
       const item = BY_KEY.get(part.key);
       const known = part.key in costs && !!item;
       const cost = costs[part.key] ?? 0;
       return { key: part.key, label: item ? item.label : part.key, unit: item?.unit ?? null, known, quantity: part.quantity, cost, points: cost * part.quantity };
     });
-    const total = lines.reduce((sum, line) => sum + line.points, 0);
+    return { lines, total: lines.reduce((sum, line) => sum + line.points, 0) };
+  }
+
+  // The budget of an item against the target of its rarity.
+  function computeBudget(kind, data, settings) {
+    data = plain(data) ?? {};
+    const costs = normalizeCosts(settings?.costs);
+    const targets = normalizeTargets(settings?.targets);
+    const { lines, total } = priceParts(itemParts(kind, data), costs);
     const rarity = RARITIES.find((entry) => entry.value === data.rarity) ?? null;
     const target = rarity ? targets[kind]?.[rarity.value] ?? 0 : 0;
     return { total, target, rarity, lines };
+  }
+
+  // The budget of a monster at each of its tiers, against the target of the
+  // tier (a tier past the targets uses the last target).
+  function computeMonsterBudget(data, settings) {
+    data = plain(data) ?? {};
+    const costs = normalizeCosts(settings?.costs);
+    const targets = normalizeTargets(settings?.targets).monsters;
+    const tiers = [];
+    for (let tier = 1; tier <= monsterTierCount(data); tier++) {
+      const { lines, total } = priceParts(monsterParts(data, tier), costs);
+      const level = TIERS[Math.min(tier, TIERS.length) - 1];
+      tiers.push({ tier, total, target: targets[level.value] ?? 0, level, lines });
+    }
+    return { tiers };
   }
 
   function format(number) {
@@ -286,7 +379,8 @@
   }
 
   window.DungeonBudget = {
-    SECTIONS, CATALOG, KINDS, RARITIES, normalizeCosts, normalizeTargets, itemParts, computeBudget, state, loadSettings,
+    SECTIONS, CATALOG, KINDS, RARITIES, TIERS, normalizeCosts, normalizeTargets, itemParts, computeBudget,
+    monsterParts, computeMonsterBudget, state, loadSettings,
   };
 
   // --- Field types ---
@@ -352,16 +446,23 @@
       h(CostsTable, { costs, readOnly: !!props.readonly, onChange: props.onChange, forID: props.forID }));
   }
 
+  // One table per kind of level: rarities (items), then tiers (monsters).
   function TargetsTable({ targets, readOnly, onChange, forID }) {
-    const head = h("tr", null, h("th", { style: CELL }, "Rareté"), KINDS.map((kind) => h("th", { key: kind.id, style: CELL }, kind.label)));
-    const rows = RARITIES.map((rarity, rarityIndex) => h("tr", { key: rarity.value },
-      h("th", { style: { ...CELL, textAlign: "left" } }, rarity.name),
-      KINDS.map((kind, kindIndex) => h("td", { key: kind.id, style: NUMBER_CELL }, h(NumberInput, {
-        id: rarityIndex === 0 && kindIndex === 0 ? forID : undefined,
-        value: targets[kind.id][rarity.value], readOnly, label: `Budget cible : ${kind.label}, ${rarity.name}`,
-        onChange: onChange ? (number) => onChange({ ...targets, [kind.id]: { ...targets[kind.id], [rarity.value]: number } }) : undefined,
-      })))));
-    return h("table", { style: { borderCollapse: "collapse" } }, h("thead", null, head), h("tbody", null, rows));
+    const groups = [
+      { title: "Rareté", levels: RARITIES, kinds: KINDS.filter((kind) => kind.levels === RARITIES) },
+      { title: "Palier", levels: TIERS, kinds: KINDS.filter((kind) => kind.levels === TIERS) },
+    ];
+    return h("div", { style: { display: "flex", flexWrap: "wrap", gap: "16px", alignItems: "flex-start" } }, groups.map((group, groupIndex) => {
+      const head = h("tr", null, h("th", { style: CELL }, group.title), group.kinds.map((kind) => h("th", { key: kind.id, style: CELL }, kind.label)));
+      const rows = group.levels.map((level, levelIndex) => h("tr", { key: level.value },
+        h("th", { style: { ...CELL, textAlign: "left" } }, level.name),
+        group.kinds.map((kind, kindIndex) => h("td", { key: kind.id, style: NUMBER_CELL }, h(NumberInput, {
+          id: groupIndex === 0 && levelIndex === 0 && kindIndex === 0 ? forID : undefined,
+          value: targets[kind.id][level.value], readOnly, label: `Budget cible : ${kind.label}, ${level.name}`,
+          onChange: onChange ? (number) => onChange({ ...targets, [kind.id]: { ...targets[kind.id], [level.value]: number } }) : undefined,
+        })))));
+      return h("table", { key: group.title, style: { borderCollapse: "collapse" } }, h("thead", null, head), h("tbody", null, rows));
+    }));
   }
 
   function TargetsControl(props) {
@@ -398,12 +499,50 @@
     return unit.replace(/^(\S+?)s?(?=\s|$)/, "$1s");
   }
 
+  function LinesTable({ lines }) {
+    const HEAD = { ...CELL, background: "rgba(128,128,128,0.15)", fontWeight: 600 };
+    if (!lines.length) return h("div", { style: { color: "#888", marginTop: "6px" } }, "Rien qui coûte.");
+    return h("table", { style: { borderCollapse: "collapse", marginTop: "8px" } },
+      h("thead", null, h("tr", null, ["Élément", "Valeur", "Coût", "Points"].map((title) => h("th", { key: title, style: HEAD }, title)))),
+      h("tbody", null, lines.map((line, index) => h("tr", { key: index },
+        h("td", { style: CELL }, line.label),
+        h("td", { style: NUMBER_CELL }, line.unit ? `${format(line.quantity)} ${unitFor(line.unit, line.quantity)}` : "forfait"),
+        h("td", { style: NUMBER_CELL }, line.known ? `× ${format(line.cost)}` : "pas de coût"),
+        h("td", { style: NUMBER_CELL }, format(line.points))))));
+  }
+
+  function gapText(total, target) {
+    return `${total > target ? "+" : ""}${format(total - target)}`;
+  }
+
+  // A monster: one line per tier (budget, target, gap), its detail folded.
+  function MonsterBudgetView({ data, settings }) {
+    const HEAD = { ...CELL, background: "rgba(128,128,128,0.15)", fontWeight: 600 };
+    const { tiers } = computeMonsterBudget(data, settings);
+    const over = tiers.filter((entry) => entry.total > entry.target).length;
+    return h("div", { className: "db-budget", style: { padding: "4px 0", overflowX: "auto" } },
+      h("div", { role: "status", className: "db-summary", style: { fontWeight: "bold", color: over ? OVER : UNDER } },
+        over ? `Budget : ${over} palier${over > 1 ? "s" : ""} sur ${tiers.length} au-dessus de la cible` : `Budget : dans la cible aux ${tiers.length} paliers`),
+      h("table", { style: { borderCollapse: "collapse", marginTop: "8px" } },
+        h("thead", null, h("tr", null, ["Palier", "Budget", "Cible", "Écart"].map((title) => h("th", { key: title, style: HEAD }, title)))),
+        h("tbody", null, tiers.map((entry) => h("tr", { key: entry.tier },
+          h("td", { style: CELL }, entry.level.tier === entry.tier ? entry.level.name : `Palier ${entry.tier} (cible du ${entry.level.tier})`),
+          h("td", { style: NUMBER_CELL }, format(entry.total)),
+          h("td", { style: NUMBER_CELL }, format(entry.target)),
+          h("td", { style: { ...NUMBER_CELL, color: entry.total > entry.target ? OVER : UNDER, fontWeight: 600 } }, gapText(entry.total, entry.target)))))),
+      tiers.map((entry) => h("details", { key: entry.tier, style: { marginTop: "6px" } },
+        h("summary", { style: { cursor: "pointer" } }, `Détail du palier ${entry.tier} : ${format(entry.total)} ${unitFor("point", entry.total)}`),
+        h(LinesTable, { lines: entry.lines }))),
+      h("button", { type: "button", style: { marginTop: "8px" }, onClick: () => loadSettings() }, "Relire les coûts"));
+  }
+
   function BudgetView({ kind, data }) {
     const current = useSettings();
     if (current.error) return h("div", { style: { color: OVER } }, `Budget illisible : ${current.error}`);
     if (!current.settings) {
       return h("div", { style: { color: "#777" } }, "Ouvrir l'aperçu (volet de droite) une fois pour calculer le budget : seul l'aperçu peut lire la collection « Budget ».");
     }
+    if (kind === "monsters") return h(MonsterBudgetView, { data, settings: current.settings });
     const budget = computeBudget(kind, data, current.settings);
     const over = budget.total > budget.target;
     const summary = !budget.rarity
@@ -411,19 +550,9 @@
       : budget.target === 0 && budget.total === 0
         ? `Budget : 0 (cible ${budget.rarity.name} : 0)`
         : `Budget : ${format(budget.total)} / cible ${budget.rarity.name} ${format(budget.target)} (${over ? "+" : ""}${format(budget.total - budget.target)})`;
-    const rows = budget.lines.map((line, index) => h("tr", { key: index },
-      h("td", { style: CELL }, line.label),
-      h("td", { style: NUMBER_CELL }, line.unit ? `${format(line.quantity)} ${unitFor(line.unit, line.quantity)}` : "forfait"),
-      h("td", { style: NUMBER_CELL }, line.known ? `× ${format(line.cost)}` : "pas de coût"),
-      h("td", { style: NUMBER_CELL }, format(line.points))));
-    const HEAD = { ...CELL, background: "rgba(128,128,128,0.15)", fontWeight: 600 };
     return h("div", { className: "db-budget", style: { padding: "4px 0", overflowX: "auto" } },
       h("div", { role: "status", className: "db-summary", style: { fontWeight: "bold", color: budget.rarity ? (over ? OVER : UNDER) : "inherit" } }, summary),
-      rows.length
-        ? h("table", { style: { borderCollapse: "collapse", marginTop: "8px" } },
-          h("thead", null, h("tr", null, ["Élément", "Valeur", "Coût", "Points"].map((title) => h("th", { key: title, style: HEAD }, title)))),
-          h("tbody", null, rows))
-        : h("div", { style: { color: "#888", marginTop: "6px" } }, "Rien qui coûte."),
+      h(LinesTable, { lines: budget.lines }),
       h("button", { type: "button", style: { marginTop: "8px" }, onClick: () => loadSettings() }, "Relire les coûts"));
   }
 
@@ -446,10 +575,12 @@
     slot: "Emplacement", max_health: "PV max en plus", armor: "Armure", damage_reduction: "Réduction de dégâts",
     dodge: "Esquive (points)", block: "Blocage (points)", thorns: "Épines", movement: "Déplacement",
     magic_power: "Paliers de magie", magic_gain: "Gain de magie", luck: "Chance",
+    sprite_frames: "Apparence", sprite_scale: "Taille du sprite", tiers: "Paliers", behaviors: "Comportements",
+    spawn_weight: "Poids hors liste d'étage",
   };
 
   // Fields shown on their own line under their label (lists, images, long text).
-  const WIDE_FIELDS = new Set(["design_notes", "texture", "projectile_texture", "attack", "traits", "effects"]);
+  const WIDE_FIELDS = new Set(["design_notes", "texture", "projectile_texture", "attack", "traits", "effects", "sprite_frames", "tiers", "behaviors"]);
 
   // The preview frame is a bare white page: this sheet follows the system theme.
   const PREVIEW_CSS = `
@@ -484,7 +615,7 @@
     return false;
   }
 
-  // Preview of the weapons, armors and artifacts: the budget, then the filled
+  // Preview of the weapons, armors, artifacts and monsters: the budget, then the filled
   // fields. Its real job is to hand getCollection() over.
   function previewTemplate(kind) {
     return function BudgetPreview(props) {

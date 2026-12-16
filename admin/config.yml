@@ -487,6 +487,16 @@ collections:
             required: false
             default: 10
             hint: "Plafond de chacune des trois, après tous les bonus et malus (10 points ≈ 65 % avec le facteur 0,9). Vide = 10."
+          - name: "max_lasting_shield"
+            label: "Bouclier permanent : cœurs au plus"
+            widget: "number"
+            value_type: "int"
+            min: 0
+            max: 99
+            step: 1
+            required: false
+            default: 0
+            hint: "Plafond du bouclier permanent du joueur (potions, artéfacts, récompenses de malédiction) : les gains s'arrêtent là, et une potion qui ne donnerait que du bouclier ne s'achète plus. 0 ou vide = aucune limite."
           - name: "reveal_range"
             label: "Portée de révélation"
             widget: "number"

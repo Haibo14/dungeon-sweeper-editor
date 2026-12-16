@@ -4634,3 +4634,8 @@ collections:
             step: 1
             required: true
             hint: "Chance de la formule donnée par chaque point de chance des stats (objets, artéfacts, récompenses de malédiction). Toujours écrit (défaut du script : 10)."
+          - name: "odds_chart"
+            label: "Chances par rareté"
+            widget: "luck-chart"
+            required: false
+            hint: "Graphique seulement, jamais enregistré : chances de chaque rareté selon la chance du tirage, qui suit les valeurs ci-dessus pendant qu'on les change. Traits pointillés : chance de chaque étage (É1, É2…), chance cachée plus les points de chance affichés choisis ici. Survoler le graphique donne les chances à cette chance ; le tableau donne celles de chaque étage."

@@ -50,6 +50,12 @@ la collection « Donjon »), réglages du donjon (`data/dungeon/dungeon.json`), 
   par palier, une ligne par effet, case à cocher pour les effets sans
   montant), sans dépendance. Liste vide permise (effets du piège à tous les
   paliers). Mêmes bornes et sortes d'effets à garder en phase.
+- `admin/luck-chart-widget.js` : notre type de champ `luck-chart` (DS-192),
+  graphique seulement : chances de chaque rareté selon la chance, chance de
+  chaque étage en pointillés et tableau par étage, calculés depuis les autres
+  champs de la fiche « Chance » pendant qu'on les change. N'écrit jamais de
+  valeur (champ vide, omis du fichier). Il recopie `LuckSettings.get_odds()`
+  du jeu : les garder en phase.
 - `admin/vendor/immutable.es.js` : Immutable.js **5.1.9** (licence MIT,
   `admin/vendor/immutable.LICENSE.txt`). Sveltia l'importe depuis
   `unpkg.com/immutable@5.1.9/dist/immutable.es.js` dès qu'un type de champ

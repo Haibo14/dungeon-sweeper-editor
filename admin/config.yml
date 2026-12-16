@@ -3205,7 +3205,17 @@ collections:
         step: 1
         required: false
         default: 9
-        hint: "Largeur et hauteur de la salle du boss, carrée, en cases. Le boss se tient dans la moitié opposée à la porte. Vide = 9."
+        hint: "Grand côté de la salle du boss, en cases, dans le sens long de l'écran comme les autres salles. Le boss se tient dans la moitié opposée à la porte. Vide = 9."
+      - name: "room_short_side"
+        label: "Petit côté de la salle"
+        widget: "number"
+        value_type: "int"
+        min: 0
+        max: 30
+        step: 1
+        required: false
+        default: 0
+        hint: "Petit côté de la salle du boss, jamais plus long que le grand côté. 0 ou vide = salle carrée. Avec les salles des étages, il fixe la taille des cases à l'écran : le garder petit (9) pour des cases plus grandes sur téléphone."
       - name: "extra_mine_density"
         label: "Densité de dangers en plus"
         widget: "number"
@@ -3865,7 +3875,7 @@ collections:
         step: 1
         required: false
         default: 6
-        hint: "Largeur et hauteur de chaque salle, tirées séparément entre le min et le max. Vide = 6."
+        hint: "Grand côté de chaque salle, tiré entre le min et le max, dans le sens long de l'écran (vers le bas sur téléphone). Vide = 6."
       - name: "max_room_size"
         label: "Salles : taille max"
         widget: "number"
@@ -3876,6 +3886,26 @@ collections:
         required: false
         default: 12
         hint: "Vide = 12."
+      - name: "min_room_short_side"
+        label: "Salles : petit côté min"
+        widget: "number"
+        value_type: "int"
+        min: 3
+        max: 30
+        step: 1
+        required: false
+        default: 6
+        hint: "Petit côté de chaque salle, tiré entre le min et le max, jamais plus long que le grand côté tiré. Vide = 6."
+      - name: "max_room_short_side"
+        label: "Salles : petit côté max"
+        widget: "number"
+        value_type: "int"
+        min: 3
+        max: 30
+        step: 1
+        required: false
+        default: 9
+        hint: "Le plus grand petit côté de tout le donjon fixe la taille des cases à l'écran, la même pour toute la partie : plus il est petit, plus les cases sont grandes sur téléphone. Vide = 9."
       - name: "max_monsters_per_group"
         label: "Monstres max par combat"
         widget: "number"

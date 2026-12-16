@@ -296,11 +296,12 @@
   const React = CMS.React;
   const h = React.createElement;
 
-  const CELL = { padding: "2px 6px", border: "1px solid #ccc" };
+  // Colors readable on Sveltia's light and dark themes alike.
+  const CELL = { padding: "3px 8px", border: "1px solid rgba(128,128,128,0.35)" };
   const NUMBER_CELL = { ...CELL, textAlign: "right" };
   const INPUT = { width: "5em", textAlign: "right" };
-  const OVER = "#b83232";
-  const UNDER = "#1a7f2a";
+  const OVER = "#e05252";
+  const UNDER = "#2fa84f";
 
   // A number input that keeps what is being typed and only hands over numbers.
   function NumberInput({ value, label, readOnly, onChange, id }) {
@@ -391,6 +392,12 @@
     return typeof field.get === "function" ? field.get(name) : field[name];
   }
 
+  // "2 points", "3 cases de rayon": French plural from 2 on, on the first word.
+  function unitFor(unit, quantity) {
+    if (Math.abs(quantity) < 2 || !/^[a-zé]/.test(unit) || unit === "or") return unit;
+    return unit.replace(/^(\S+?)s?(?=\s|$)/, "$1s");
+  }
+
   function BudgetView({ kind, data }) {
     const current = useSettings();
     if (current.error) return h("div", { style: { color: OVER } }, `Budget illisible : ${current.error}`);
@@ -406,17 +413,18 @@
         : `Budget : ${format(budget.total)} / cible ${budget.rarity.name} ${format(budget.target)} (${over ? "+" : ""}${format(budget.total - budget.target)})`;
     const rows = budget.lines.map((line, index) => h("tr", { key: index },
       h("td", { style: CELL }, line.label),
-      h("td", { style: NUMBER_CELL }, line.unit ? `${format(line.quantity)} ${line.unit}` : "forfait"),
+      h("td", { style: NUMBER_CELL }, line.unit ? `${format(line.quantity)} ${unitFor(line.unit, line.quantity)}` : "forfait"),
       h("td", { style: NUMBER_CELL }, line.known ? `× ${format(line.cost)}` : "pas de coût"),
       h("td", { style: NUMBER_CELL }, format(line.points))));
-    return h("div", { style: { padding: "4px 0", overflowX: "auto" } },
-      h("div", { role: "status", style: { fontWeight: "bold", color: budget.rarity ? (over ? OVER : UNDER) : "inherit" } }, summary),
+    const HEAD = { ...CELL, background: "rgba(128,128,128,0.15)", fontWeight: 600 };
+    return h("div", { className: "db-budget", style: { padding: "4px 0", overflowX: "auto" } },
+      h("div", { role: "status", className: "db-summary", style: { fontWeight: "bold", color: budget.rarity ? (over ? OVER : UNDER) : "inherit" } }, summary),
       rows.length
-        ? h("table", { style: { borderCollapse: "collapse", marginTop: "6px" } },
-          h("thead", null, h("tr", null, ["Élément", "Valeur", "Coût", "Points"].map((title) => h("th", { key: title, style: CELL }, title)))),
+        ? h("table", { style: { borderCollapse: "collapse", marginTop: "8px" } },
+          h("thead", null, h("tr", null, ["Élément", "Valeur", "Coût", "Points"].map((title) => h("th", { key: title, style: HEAD }, title)))),
           h("tbody", null, rows))
-        : h("div", { style: { color: "#777" } }, "Rien qui coûte."),
-      h("button", { type: "button", style: { marginTop: "6px" }, onClick: () => loadSettings() }, "Relire les coûts"));
+        : h("div", { style: { color: "#888", marginTop: "6px" } }, "Rien qui coûte."),
+      h("button", { type: "button", style: { marginTop: "8px" }, onClick: () => loadSettings() }, "Relire les coûts"));
   }
 
   function ScoreControl(props) {
@@ -440,19 +448,65 @@
     magic_power: "Paliers de magie", magic_gain: "Gain de magie", luck: "Chance",
   };
 
-  // Preview of the weapons, armors and artifacts: the budget, then each field
-  // as Sveltia shows it. Its real job is to hand getCollection() over.
+  // Fields shown on their own line under their label (lists, images, long text).
+  const WIDE_FIELDS = new Set(["design_notes", "texture", "projectile_texture", "attack", "traits", "effects"]);
+
+  // The preview frame is a bare white page: this sheet follows the system theme.
+  const PREVIEW_CSS = `
+    :root { color-scheme: light dark; --bg: #f6f7f9; --card: #fff; --text: #1d2026; --muted: #6b7280; --line: rgba(128,128,128,0.25); }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #1b1d22; --card: #24272e; --text: #e4e6eb; --muted: #9aa0ab; --line: rgba(255,255,255,0.12); }
+    }
+    html, body { margin: 0; background: var(--bg) !important; color: var(--text) !important; }
+    body { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .db-preview { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .db-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+    .db-card h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+    .db-title { margin: 0; font-size: 20px; font-weight: 650; }
+    .db-summary { font-size: 16px; }
+    .db-budget table { font-size: 14px; }
+    .db-preview button { font: inherit; font-size: 13px; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+    .db-preview button:hover { background: var(--line); }
+    .db-fields { display: grid; grid-template-columns: minmax(8em, max-content) 1fr; gap: 6px 16px; align-items: baseline; }
+    .db-label { color: var(--muted); font-size: 13px; }
+    .db-wide { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px; padding-top: 6px; border-top: 1px solid var(--line); }
+    .db-value, .db-value * { color: var(--text); }
+    .db-value p { margin: 0; }
+    .db-value img { max-width: 64px; image-rendering: pixelated; background: repeating-conic-gradient(var(--line) 0 25%, transparent 0 50%) 0 0 / 12px 12px; border-radius: 4px; }
+    .db-empty { color: var(--muted); font-size: 13px; }
+  `;
+
+  // Zero, "no" and empty values are left out of the preview: the form shows them.
+  function isBlank(value) {
+    if (value === undefined || value === null || value === "" || value === false || value === 0) return true;
+    if (Array.isArray(value)) return value.length === 0;
+    if (typeof value === "object") return Object.keys(value).length === 0;
+    return false;
+  }
+
+  // Preview of the weapons, armors and artifacts: the budget, then the filled
+  // fields. Its real job is to hand getCollection() over.
   function previewTemplate(kind) {
     return function BudgetPreview(props) {
       keepGetCollection(props.getCollection);
       const data = entryData(props.entry);
-      const fields = Object.keys(data).filter((name) => name !== "budget");
-      return h("div", null,
-        h("h3", null, "Budget"),
-        h(BudgetView, { kind, data }),
-        fields.map((name) => h("div", { key: name, style: { marginTop: "8px" } },
-          h("div", { style: { fontWeight: "bold", fontSize: "0.85em", color: "#777" } }, LABELS[name] ?? name),
-          props.widgetFor ? props.widgetFor(name) : null)));
+      const hidden = new Set(["budget", "display_name"]);
+      // In the order of the form (LABELS follows config.yml), unknown fields last.
+      const order = Object.keys(LABELS);
+      const rank = (name) => (order.includes(name) ? order.indexOf(name) : order.length);
+      const fields = Object.keys(data).filter((name) => !hidden.has(name) && !isBlank(data[name]))
+        .sort((a, b) => rank(a) - rank(b));
+      const value = (name) => h("div", { className: "db-value" }, props.widgetFor ? props.widgetFor(name) : String(data[name]));
+      return h("div", { className: "db-preview" },
+        h("style", null, PREVIEW_CSS),
+        h("p", { className: "db-title" }, data.display_name || "Sans nom", data.draft ? " (brouillon)" : ""),
+        h("section", { className: "db-card" }, h("h2", null, "Budget"), h(BudgetView, { kind, data })),
+        h("section", { className: "db-card" }, h("h2", null, "Fiche"),
+          fields.length
+            ? h("div", { className: "db-fields" }, fields.filter((name) => name !== "draft").map((name) => WIDE_FIELDS.has(name)
+              ? h("div", { key: name, className: "db-wide" }, h("span", { className: "db-label" }, LABELS[name] ?? name), value(name))
+              : h(React.Fragment, { key: name }, h("span", { className: "db-label" }, LABELS[name] ?? name), value(name))))
+            : h("div", { className: "db-empty" }, "Aucun champ rempli.")));
     };
   }
   for (const kind of KINDS) CMS.registerPreviewTemplate(kind.id, previewTemplate(kind.id));

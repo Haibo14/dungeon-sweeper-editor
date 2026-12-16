@@ -467,6 +467,26 @@ collections:
             step: 1
             required: true
             hint: "Points de magie d'un palier : chaque case sûre révélée donne 1 point (plus le gain de magie des objets et artéfacts), chaque erreur divise la magie par deux. Toujours écrite (défaut du script : 25)."
+          - name: "sure_step_base_cost"
+            label: "Coup sûr : prix de départ (éclats)"
+            widget: "number"
+            value_type: "int"
+            min: 0
+            max: 999
+            step: 1
+            required: false
+            default: 1
+            hint: "Éclats de lumière payés pour le premier coup sûr d'une partie (un palier de magie rempli est payé en plus). Vide = 1."
+          - name: "sure_step_cost_step"
+            label: "Coup sûr : hausse du prix par usage (éclats)"
+            widget: "number"
+            value_type: "int"
+            min: 0
+            max: 99
+            step: 1
+            required: false
+            default: 1
+            hint: "Éclats ajoutés au prix du coup sûr après chaque usage dans la partie. Vide = 1."
           - name: "avoid_factor"
             label: "Facteur d'esquive par point"
             widget: "number"

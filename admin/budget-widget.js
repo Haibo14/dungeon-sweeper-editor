@@ -51,10 +51,10 @@
     {"section": "effect", "key": "HealEffect", "label": "Soin", "field": "amount", "default": 1, "unit": "point"},
     {"section": "effect", "key": "ShieldBreakEffect", "label": "Brise-bouclier", "field": "amount", "default": 1, "unit": "point"},
     {"section": "effect", "key": "StatusEffect.STRENGTH", "label": "Statut Force (sur la cible)", "field": "amount", "default": 1, "unit": "point"},
-    {"section": "effect", "key": "StatusEffect.STRENGTH.self", "label": "Statut Force (au porteur)", "field": "amount", "default": 1, "unit": "point"},
+    {"section": "effect", "key": "StatusEffect.STRENGTH.self", "label": "Statut Force (au porteur), et effet Force", "field": "amount", "default": 1, "unit": "point"},
     {"section": "effect", "key": "StatusEffect.FEEBLE", "label": "Statut Dégâts en moins (sur la cible)", "field": "amount", "default": 1, "unit": "point"},
     {"section": "effect", "key": "StatusEffect.FEEBLE.self", "label": "Statut Dégâts en moins (au porteur)", "field": "amount", "default": 1, "unit": "point"},
-    {"section": "effect", "key": "StatusEffect.WEAKNESS", "label": "Statut Faiblesse (sur la cible)", "field": "amount", "default": 1, "unit": "point"},
+    {"section": "effect", "key": "StatusEffect.WEAKNESS", "label": "Statut Faiblesse (sur la cible), et effet Faiblesse", "field": "amount", "default": 1, "unit": "point"},
     {"section": "effect", "key": "StatusEffect.WEAKNESS.self", "label": "Statut Faiblesse (au porteur)", "field": "amount", "default": 1, "unit": "point"},
     {"section": "effect", "key": "StatusEffect.RESISTANCE", "label": "Statut Résistance (sur la cible)", "field": "amount", "default": 1, "unit": "point"},
     {"section": "effect", "key": "StatusEffect.RESISTANCE.self", "label": "Statut Résistance (au porteur)", "field": "amount", "default": 1, "unit": "point"},
@@ -66,8 +66,6 @@
     {"section": "effect", "key": "StatusEffect.RANGE_UP.self", "label": "Statut Portée + (au porteur)", "field": "amount", "default": 1, "unit": "point"},
     {"section": "effect", "key": "StatusEffect.RANGE_DOWN", "label": "Statut Portée − (sur la cible)", "field": "amount", "default": 1, "unit": "point"},
     {"section": "effect", "key": "StatusEffect.RANGE_DOWN.self", "label": "Statut Portée − (au porteur)", "field": "amount", "default": 1, "unit": "point"},
-    {"section": "effect", "key": "StrengthEffect", "label": "Force", "field": "amount", "default": 1, "unit": "point"},
-    {"section": "effect", "key": "WeaknessEffect", "label": "Faiblesse", "field": "amount", "default": 1, "unit": "point"},
     {"section": "weapon_trait", "key": "HitAndRunTrait", "label": "Coup et repli", "field": null, "default": null, "unit": null},
     {"section": "weapon_trait", "key": "KitingTrait", "label": "Repli", "field": "caution", "default": 1.0, "unit": "point de prudence"},
     {"section": "weapon_trait", "key": "LuckTrait", "label": "Chance", "field": "amount", "default": 1, "unit": "point"},
@@ -195,7 +193,8 @@
     const costs = plain(value) ?? {};
     const result = {};
     for (const item of CATALOG) result[item.key] = toNumber(costs[item.key]);
-    for (const key of Object.keys(costs)) if (!(key in result)) result[key] = toNumber(costs[key]);
+    // Old costs of the aliased effects are dropped: their status cost counts.
+    for (const key of Object.keys(costs)) if (!(key in result) && !(key in EFFECT_ALIASES)) result[key] = toNumber(costs[key]);
     return result;
   }
 
@@ -210,7 +209,12 @@
     return result;
   }
 
+  // Effects that do what a status effect does: they share its cost.
+  // StrengthEffect = strength to the source, WeaknessEffect = weakness to the target.
+  const EFFECT_ALIASES = { StrengthEffect: "StatusEffect.STRENGTH.self", WeaknessEffect: "StatusEffect.WEAKNESS" };
+
   function effectKey(effect) {
+    if (effect.type in EFFECT_ALIASES) return EFFECT_ALIASES[effect.type];
     if (effect.type === "StatusEffect") return `StatusEffect.${effect.status || DEFAULT_STATUS}${effect.on_source ? ".self" : ""}`;
     return effect.type;
   }

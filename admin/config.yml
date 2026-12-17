@@ -3870,8 +3870,8 @@ collections:
         required: false
         default: 1
         hint: "Difficulté des pièges et monstres de l'étage : ils sortent avec les stats de ce palier (« Paliers » des monstres et pièges), et seules les entrées des biomes permises à ce palier sortent. Vide = 1."
-      - name: "min_room_count"
-        label: "Salles : nombre min"
+      - name: "room_count"
+        label: "Salles : nombre"
         widget: "number"
         value_type: "int"
         min: 1
@@ -3879,17 +3879,7 @@ collections:
         step: 1
         required: false
         default: 6
-        hint: "Le nombre de salles est tiré entre le min et le max. Vide = 6."
-      - name: "max_room_count"
-        label: "Salles : nombre max"
-        widget: "number"
-        value_type: "int"
-        min: 1
-        max: 50
-        step: 1
-        required: false
-        default: 8
-        hint: "Vide = 8."
+        hint: "Nombre fixe de salles à déblayer de l'étage (salle de départ comprise), jamais tiré. Les salles des coffres, marchands, salles mystères et la salle du boss s'y ajoutent. Lu aussi par le graphique de la chance. Vide = 6."
       - name: "min_room_size"
         label: "Salles : taille min"
         widget: "number"
@@ -4671,7 +4661,7 @@ collections:
             label: "Chances par rareté"
             widget: "luck-chart"
             required: false
-            hint: "Graphique seulement, jamais enregistré : chances de chaque rareté selon la chance du tirage, qui suit les valeurs ci-dessus pendant qu'on les change. Tirets : chance de chaque étage à l'arrivée (É1, É2…) ; pointillés fins : une fois ses salles déblayées (ange). Chance cachée plus les points de chance affichés et les salles déblayées par étage choisis ici. Survoler le graphique donne les chances à cette chance ; le tableau donne celles de chaque étage."
+            hint: "Graphique seulement, jamais enregistré : chances de chaque rareté selon la chance du tirage, qui suit les valeurs ci-dessus pendant qu'on les change. Tirets : chance de chaque étage à l'arrivée (É1, É2…) ; pointillés fins : une fois ses salles déblayées (ange). Étages et salles lus dans les données (Donjon, nombre de salles des Étages, plus une par boss), après un premier affichage de l'aperçu ; points de chance affichés choisis ici. Survoler le graphique donne les chances à cette chance ; le tableau donne celles de chaque étage."
   - name: "budget"
     label: "Budget"
     icon: "balance"

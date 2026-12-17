@@ -2,8 +2,14 @@
 // of the game repository (docs/data/format-player.md, « La chance », DS-192):
 // a chart of the odds of each rarity against luck, with the hidden luck of
 // each level marked (on arrival, after the rooms of the levels before), and a
-// table of the odds on each level. The rooms cleared per level (DS-200) are
-// chosen in the field, like the levels and the luck points, never saved. It reads the other
+// table of the odds on each level. The levels and their rooms to sweep (DS-200)
+// come from the data: the levels of data/dungeon/dungeon.json, the room_count
+// of each, one more for a level with a boss (data/bosses/, level_number). A
+// field of an entry cannot read another file in Sveltia 0.252.0: only preview
+// templates get getCollection(); the preview template registered here keeps it,
+// then the field reads the collections with it. Until the preview has been
+// shown once, the levels and rooms are typed in the field (never saved), like
+// the luck points. It reads the other
 // fields of the entry as they are being typed and never writes a value: the
 // field stays empty and Sveltia leaves it out of the file
 // (omit_empty_optional_fields), so the game never sees it.
@@ -26,9 +32,11 @@
     starting_luck: 50, luck_per_level: 100, luck_per_room: 20, luck_per_point: 10,
   };
   const DEFAULT_LEVELS = 5;
-  // Rooms swept on a level (start, classic, boss): chests, merchants and
-  // mystery rooms give no luck.
-  const DEFAULT_ROOMS = 4;
+  // Rooms swept on a level (start, classic, boss) when the levels are not read
+  // yet: chests, merchants and mystery rooms give no luck.
+  const DEFAULT_ROOMS = 7;
+  // LevelData.room_count when left out of a level's file.
+  const DEFAULT_ROOM_COUNT = 6;
   const MAX_ROOMS = 50;
   const MAX_LEVELS = 20;
   const SAMPLES = 120;
@@ -56,12 +64,30 @@
   }
 
   // Luck on arrival on a level (rooms of the levels before cleared) and once
-  // its rooms are cleared (the angel's draw), with rooms swept on each level.
-  function levelLuck(settings, levelIndex, points, rooms) {
+  // its rooms are cleared (the angel's draw); floorRooms: the rooms swept on
+  // each level, in order.
+  function levelLuck(settings, levelIndex, points, floorRooms) {
+    const before = floorRooms.slice(0, levelIndex).reduce((sum, rooms) => sum + rooms, 0);
     return {
-      start: drawLuck(settings, levelIndex, points, levelIndex * rooms),
-      end: drawLuck(settings, levelIndex, points, (levelIndex + 1) * rooms),
+      start: drawLuck(settings, levelIndex, points, before),
+      end: drawLuck(settings, levelIndex, points, before + (floorRooms[levelIndex] ?? 0)),
     };
+  }
+
+  // Rooms swept on each level from the collections' data: room_count of each
+  // level listed by the dungeon, plus one where a boss (not a draft) has its
+  // level_number. levelEntries: {slug: data}; dungeon, bosses: plain data.
+  function floorsFromData(dungeon, levelEntries, bosses) {
+    const references = Array.isArray(dungeon?.levels) ? dungeon.levels : [];
+    const bossLevels = new Set((bosses ?? []).filter((boss) => boss && !boss.draft).map((boss) => Number(boss.level_number ?? 1)));
+    return references.map((reference, index) => {
+      const slug = String(reference).trim().replace(/^levels\//, "");
+      const level = levelEntries[slug];
+      const count = Number(level?.room_count);
+      const rooms = level?.room_count === undefined || Number.isNaN(count) ? DEFAULT_ROOM_COUNT : count;
+      const boss = bossLevels.has(index + 1);
+      return { slug, rooms, boss, swept: rooms + (boss ? 1 : 0), missing: !level };
+    });
   }
 
   // LuckSettings.get_center().
@@ -84,8 +110,8 @@
 
   // Right end of the luck axis: past the legendary point and the last level,
   // rounded up to a round number.
-  function maxLuck(settings, levels, points, rooms = 0) {
-    const end = Math.max(luckAtLegendary(settings), levelLuck(settings, levels - 1, points, rooms).end, 1) * 1.15;
+  function maxLuck(settings, floorRooms, points) {
+    const end = Math.max(luckAtLegendary(settings), levelLuck(settings, floorRooms.length - 1, points, floorRooms).end, 1) * 1.15;
     const unit = Math.pow(10, Math.floor(Math.log10(end)));
     return Math.ceil(end / (unit / 2)) * (unit / 2);
   }
@@ -98,7 +124,7 @@
   // The chart as an SVG string: stacked areas of the odds against luck, a
   // dashed line at the luck of each level on arrival, a dotted one once its
   // rooms are cleared.
-  function chartSvg(settings, levels, points, maximum, rooms = 0) {
+  function chartSvg(settings, floorRooms, points, maximum) {
     const plotWidth = WIDTH - PAD.left - PAD.right;
     const plotHeight = HEIGHT - PAD.top - PAD.bottom;
     const x = (luck) => PAD.left + (luck / maximum) * plotWidth;
@@ -128,8 +154,8 @@
     }
     parts.push(`<text x="${PAD.left + plotWidth / 2}" y="${HEIGHT - 4}" text-anchor="middle" font-size="11" fill="currentColor">Chance du tirage</text>`);
     // Levels.
-    for (let level = 0; level < levels; level++) {
-      const { start: luck, end } = levelLuck(settings, level, points, rooms);
+    for (let level = 0; level < floorRooms.length; level++) {
+      const { start: luck, end } = levelLuck(settings, level, points, floorRooms);
       if (end !== luck && end >= 0 && end <= maximum) {
         parts.push(`<line x1="${x(end)}" x2="${x(end)}" y1="${PAD.top}" y2="${PAD.top + plotHeight}" stroke="#111" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="1 3"/>`);
       }
@@ -140,7 +166,7 @@
     return `<svg viewBox="0 0 ${WIDTH} ${HEIGHT}" width="100%" style="max-width:${WIDTH}px;display:block" role="img" aria-label="Chances de chaque rareté selon la chance">${parts.join("")}</svg>`;
   }
 
-  window.LuckChart = { RARITIES, DEFAULTS, toSettings, drawLuck, levelLuck, center, odds, luckAtLegendary, maxLuck, percent, chartSvg };
+  window.LuckChart = { RARITIES, DEFAULTS, toSettings, drawLuck, levelLuck, floorsFromData, center, odds, luckAtLegendary, maxLuck, percent, chartSvg };
 
   // --- Field type ---
 
@@ -156,7 +182,61 @@
   function entryData(entry) {
     if (!entry) return {};
     const data = typeof entry.get === "function" ? entry.get("data") : entry.data;
-    return data && typeof data.toJS === "function" ? data.toJS() : data ?? {};
+    return plain(data) ?? {};
+  }
+
+  // --- Levels read through the preview's getCollection(). ---
+
+  const state = { getCollection: null, floors: null, error: null, listeners: new Set() };
+
+  function notify() {
+    for (const listener of state.listeners) listener();
+  }
+
+  function plain(value) {
+    return value && typeof value.toJS === "function" ? value.toJS() : value;
+  }
+
+  function asList(entries) {
+    return Array.isArray(entries) ? entries : entries ? [entries] : [];
+  }
+
+  function entrySlug(entry) {
+    const slug = typeof entry?.get === "function" ? entry.get("slug") : entry?.slug;
+    if (slug) return String(slug);
+    const path = String((typeof entry?.get === "function" ? entry.get("path") : entry?.path) ?? "");
+    return path.replace(/^.*\//, "").replace(/\.json$/, "");
+  }
+
+  async function loadFloors() {
+    if (!state.getCollection) return;
+    try {
+      const [dungeons, levels, bosses] = await Promise.all(
+        ["dungeon", "levels", "bosses"].map((name) => state.getCollection(name)));
+      const levelEntries = {};
+      for (const entry of asList(levels)) levelEntries[entrySlug(entry)] = entryData(entry);
+      state.floors = floorsFromData(entryData(asList(dungeons)[0]), levelEntries, asList(bosses).map(entryData));
+      state.error = null;
+    } catch (error) {
+      state.error = String(error?.message ?? error);
+    }
+    notify();
+  }
+
+  function keepGetCollection(getCollection) {
+    if (typeof getCollection !== "function" || state.getCollection) return;
+    state.getCollection = getCollection;
+    loadFloors();
+  }
+
+  function useFloors() {
+    const [, setVersion] = React.useState(0);
+    React.useEffect(() => {
+      const listener = () => setVersion((version) => version + 1);
+      state.listeners.add(listener);
+      return () => state.listeners.delete(listener);
+    }, []);
+    return state;
   }
 
   function IntInput({ label, value, min, max, onChange }) {
@@ -171,25 +251,29 @@
       }));
   }
 
-  function LevelTable({ settings, levels, points, rooms }) {
+  function LevelTable({ settings, floorRooms, points, floors }) {
     const head = h("tr", null,
       h("th", { style: CELL }, "Étage"),
+      h("th", { style: CELL, title: "Salles à déblayer de l'étage : son nombre de salles, plus la salle du boss" }, "Salles"),
       h("th", { style: CELL, title: "À l'arrivée sur l'étage → une fois ses salles déblayées (ange)" }, "Chance"),
       RARITIES.map((rarity) => h("th", { key: rarity.name, style: { ...CELL, borderBottom: `3px solid ${rarity.color}` } }, rarity.name)));
-    const rows = Array.from({ length: levels }, (_, level) => {
-      const { start: luck, end } = levelLuck(settings, level, points, rooms);
+    const rows = floorRooms.map((swept, level) => {
+      const { start: luck, end } = levelLuck(settings, level, points, floorRooms);
+      const floor = floors?.[level];
+      const rooms = floor ? `${floor.rooms}${floor.boss ? " + boss" : ""}${floor.missing ? " (étage introuvable)" : ""}` : String(swept);
       return h("tr", { key: level },
-        h("th", { style: CELL }, String(level + 1)),
+        h("th", { style: CELL, title: floor?.slug }, String(level + 1)),
+        h("td", { style: CELL }, rooms),
         h("td", { style: CELL }, end === luck ? String(luck) : `${luck} → ${end}`),
         odds(settings, luck).map((share, rank) => h("td", { key: rank, style: CELL }, percent(share))));
     });
     return h("table", { style: { borderCollapse: "collapse", marginTop: "8px" } }, h("thead", null, head), h("tbody", null, rows));
   }
 
-  function Chart({ settings, levels, points, rooms }) {
+  function Chart({ settings, floorRooms, points }) {
     const [hover, setHover] = React.useState(null);
-    const maximum = maxLuck(settings, levels, points, rooms);
-    const svg = chartSvg(settings, levels, points, maximum, rooms);
+    const maximum = maxLuck(settings, floorRooms, points);
+    const svg = chartSvg(settings, floorRooms, points, maximum);
     const onMove = (event) => {
       const box = event.currentTarget.getBoundingClientRect();
       const scale = box.width / WIDTH;
@@ -216,14 +300,24 @@
     const [levels, setLevels] = React.useState(DEFAULT_LEVELS);
     const [points, setPoints] = React.useState(0);
     const [rooms, setRooms] = React.useState(DEFAULT_ROOMS);
+    const shared = useFloors();
     const settings = toSettings(entryData(entry));
+    const floors = shared.floors && shared.floors.length ? shared.floors : null;
+    const floorRooms = floors ? floors.map((floor) => floor.swept) : Array.from({ length: levels }, () => rooms);
+    const note = { margin: "0 0 8px", fontSize: "12px", opacity: 0.8 };
     return h("div", { style: { padding: "4px 0", overflowX: "auto" } },
+      floors
+        ? h("p", { style: note }, `Étages et salles lus dans les données (Donjon, Étages, Boss). `,
+          h("button", { type: "button", onClick: loadFloors }, "Relire"))
+        : h("p", { style: note }, shared.error
+          ? `Étages illisibles (${shared.error}) : nombres saisis ci-dessous.`
+          : "Ouvrir l'aperçu une fois pour lire les étages et leurs salles ; en attendant, nombres saisis ci-dessous."),
       h("div", { style: { marginBottom: "8px" } },
-        h(IntInput, { label: "Étages", value: levels, min: 1, max: MAX_LEVELS, onChange: setLevels }),
-        h(IntInput, { label: "Salles déblayées par étage", value: rooms, min: 0, max: MAX_ROOMS, onChange: setRooms }),
+        floors ? null : h(IntInput, { label: "Étages", value: levels, min: 1, max: MAX_LEVELS, onChange: setLevels }),
+        floors ? null : h(IntInput, { label: "Salles déblayées par étage", value: rooms, min: 0, max: MAX_ROOMS, onChange: setRooms }),
         h(IntInput, { label: "Points de chance affichés", value: points, min: -99, max: 99, onChange: setPoints })),
-      h(Chart, { settings, levels, points, rooms }),
-      h(LevelTable, { settings, levels, points, rooms }));
+      h(Chart, { settings, floorRooms, points }),
+      h(LevelTable, { settings, floorRooms, points, floors }));
   }
 
   function Control(props) {
@@ -235,4 +329,13 @@
   }
 
   CMS.registerWidget("luck-chart", Control, Preview);
+
+  // Preview of the luck settings: the chart. Its real job is to hand
+  // getCollection() over. Registered under the collection and the file name.
+  function LuckPreview(props) {
+    keepGetCollection(props.getCollection);
+    return h("div", { style: { padding: "16px" } }, h(LuckView, { entry: props.entry }));
+  }
+  CMS.registerPreviewTemplate("luck", LuckPreview);
+  CMS.registerPreviewTemplate("luck_settings", LuckPreview);
 })();

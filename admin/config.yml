@@ -4649,6 +4649,15 @@ collections:
             step: 1
             required: true
             hint: "Chance cachée ajoutée à chaque étage après le premier. Toujours écrit (défaut du script : 100)."
+          - name: "luck_per_room"
+            label: "Chance par salle déblayée"
+            widget: "number"
+            value_type: "int"
+            min: 0
+            max: 9999
+            step: 1
+            required: true
+            hint: "Chance cachée ajoutée par chaque salle déblayée depuis le début de la partie (départ, classiques, boss ; ni coffres, ni marchands, ni salles mystères, ni puzzles), dès la salle terminée. S'ajoute à la chance par étage. Toujours écrit (défaut du script : 20)."
           - name: "luck_per_point"
             label: "Chance par point affiché"
             widget: "number"
@@ -4662,7 +4671,7 @@ collections:
             label: "Chances par rareté"
             widget: "luck-chart"
             required: false
-            hint: "Graphique seulement, jamais enregistré : chances de chaque rareté selon la chance du tirage, qui suit les valeurs ci-dessus pendant qu'on les change. Traits pointillés : chance de chaque étage (É1, É2…), chance cachée plus les points de chance affichés choisis ici. Survoler le graphique donne les chances à cette chance ; le tableau donne celles de chaque étage."
+            hint: "Graphique seulement, jamais enregistré : chances de chaque rareté selon la chance du tirage, qui suit les valeurs ci-dessus pendant qu'on les change. Tirets : chance de chaque étage à l'arrivée (É1, É2…) ; pointillés fins : une fois ses salles déblayées (ange). Chance cachée plus les points de chance affichés et les salles déblayées par étage choisis ici. Survoler le graphique donne les chances à cette chance ; le tableau donne celles de chaque étage."
   - name: "budget"
     label: "Budget"
     icon: "balance"

@@ -1,7 +1,9 @@
 // Custom Sveltia CMS field type "luck-chart" for data/luck/luck_settings.json
 // of the game repository (docs/data/format-player.md, « La chance », DS-192):
 // a chart of the odds of each rarity against luck, with the hidden luck of
-// each level marked, and a table of the odds on each level. It reads the other
+// each level marked (on arrival, after the rooms of the levels before), and a
+// table of the odds on each level. The rooms cleared per level (DS-200) are
+// chosen in the field, like the levels and the luck points, never saved. It reads the other
 // fields of the entry as they are being typed and never writes a value: the
 // field stays empty and Sveltia leaves it out of the file
 // (omit_empty_optional_fields), so the game never sees it.
@@ -21,9 +23,13 @@
   // Defaults of the LuckSettings script, used for a field left empty.
   const DEFAULTS = {
     luck_step: 100, center_at_zero: -0.9, spread: 0.85, shape: 1.75,
-    starting_luck: 50, luck_per_level: 100, luck_per_point: 10,
+    starting_luck: 50, luck_per_level: 100, luck_per_room: 20, luck_per_point: 10,
   };
   const DEFAULT_LEVELS = 5;
+  // Rooms swept on a level (start, classic, boss): chests, merchants and
+  // mystery rooms give no luck.
+  const DEFAULT_ROOMS = 4;
+  const MAX_ROOMS = 50;
   const MAX_LEVELS = 20;
   const SAMPLES = 120;
   const WIDTH = 640;
@@ -44,8 +50,18 @@
   }
 
   // LuckSettings.get_draw_luck().
-  function drawLuck(settings, levelIndex, points) {
-    return settings.starting_luck + Math.max(levelIndex, 0) * settings.luck_per_level + points * settings.luck_per_point;
+  function drawLuck(settings, levelIndex, points, clearedRooms = 0) {
+    return settings.starting_luck + Math.max(levelIndex, 0) * settings.luck_per_level
+      + Math.max(clearedRooms, 0) * settings.luck_per_room + points * settings.luck_per_point;
+  }
+
+  // Luck on arrival on a level (rooms of the levels before cleared) and once
+  // its rooms are cleared (the angel's draw), with rooms swept on each level.
+  function levelLuck(settings, levelIndex, points, rooms) {
+    return {
+      start: drawLuck(settings, levelIndex, points, levelIndex * rooms),
+      end: drawLuck(settings, levelIndex, points, (levelIndex + 1) * rooms),
+    };
   }
 
   // LuckSettings.get_center().
@@ -68,8 +84,8 @@
 
   // Right end of the luck axis: past the legendary point and the last level,
   // rounded up to a round number.
-  function maxLuck(settings, levels, points) {
-    const end = Math.max(luckAtLegendary(settings), drawLuck(settings, levels - 1, points), 1) * 1.15;
+  function maxLuck(settings, levels, points, rooms = 0) {
+    const end = Math.max(luckAtLegendary(settings), levelLuck(settings, levels - 1, points, rooms).end, 1) * 1.15;
     const unit = Math.pow(10, Math.floor(Math.log10(end)));
     return Math.ceil(end / (unit / 2)) * (unit / 2);
   }
@@ -80,8 +96,9 @@
   }
 
   // The chart as an SVG string: stacked areas of the odds against luck, a
-  // dashed line at the luck of each level.
-  function chartSvg(settings, levels, points, maximum) {
+  // dashed line at the luck of each level on arrival, a dotted one once its
+  // rooms are cleared.
+  function chartSvg(settings, levels, points, maximum, rooms = 0) {
     const plotWidth = WIDTH - PAD.left - PAD.right;
     const plotHeight = HEIGHT - PAD.top - PAD.bottom;
     const x = (luck) => PAD.left + (luck / maximum) * plotWidth;
@@ -112,7 +129,10 @@
     parts.push(`<text x="${PAD.left + plotWidth / 2}" y="${HEIGHT - 4}" text-anchor="middle" font-size="11" fill="currentColor">Chance du tirage</text>`);
     // Levels.
     for (let level = 0; level < levels; level++) {
-      const luck = drawLuck(settings, level, points);
+      const { start: luck, end } = levelLuck(settings, level, points, rooms);
+      if (end !== luck && end >= 0 && end <= maximum) {
+        parts.push(`<line x1="${x(end)}" x2="${x(end)}" y1="${PAD.top}" y2="${PAD.top + plotHeight}" stroke="#111" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="1 3"/>`);
+      }
       if (luck < 0 || luck > maximum) continue;
       parts.push(`<line x1="${x(luck)}" x2="${x(luck)}" y1="${PAD.top}" y2="${PAD.top + plotHeight}" stroke="#111" stroke-width="1.5" stroke-dasharray="4 3"/>`);
       parts.push(`<text x="${x(luck) + 3}" y="${PAD.top + 11}" font-size="10" font-weight="bold" fill="#111">É${level + 1}</text>`);
@@ -120,7 +140,7 @@
     return `<svg viewBox="0 0 ${WIDTH} ${HEIGHT}" width="100%" style="max-width:${WIDTH}px;display:block" role="img" aria-label="Chances de chaque rareté selon la chance">${parts.join("")}</svg>`;
   }
 
-  window.LuckChart = { RARITIES, DEFAULTS, toSettings, drawLuck, center, odds, luckAtLegendary, maxLuck, percent, chartSvg };
+  window.LuckChart = { RARITIES, DEFAULTS, toSettings, drawLuck, levelLuck, center, odds, luckAtLegendary, maxLuck, percent, chartSvg };
 
   // --- Field type ---
 
@@ -151,25 +171,25 @@
       }));
   }
 
-  function LevelTable({ settings, levels, points }) {
+  function LevelTable({ settings, levels, points, rooms }) {
     const head = h("tr", null,
       h("th", { style: CELL }, "Étage"),
-      h("th", { style: CELL }, "Chance"),
+      h("th", { style: CELL, title: "À l'arrivée sur l'étage → une fois ses salles déblayées (ange)" }, "Chance"),
       RARITIES.map((rarity) => h("th", { key: rarity.name, style: { ...CELL, borderBottom: `3px solid ${rarity.color}` } }, rarity.name)));
     const rows = Array.from({ length: levels }, (_, level) => {
-      const luck = drawLuck(settings, level, points);
+      const { start: luck, end } = levelLuck(settings, level, points, rooms);
       return h("tr", { key: level },
         h("th", { style: CELL }, String(level + 1)),
-        h("td", { style: CELL }, String(luck)),
+        h("td", { style: CELL }, end === luck ? String(luck) : `${luck} → ${end}`),
         odds(settings, luck).map((share, rank) => h("td", { key: rank, style: CELL }, percent(share))));
     });
     return h("table", { style: { borderCollapse: "collapse", marginTop: "8px" } }, h("thead", null, head), h("tbody", null, rows));
   }
 
-  function Chart({ settings, levels, points }) {
+  function Chart({ settings, levels, points, rooms }) {
     const [hover, setHover] = React.useState(null);
-    const maximum = maxLuck(settings, levels, points);
-    const svg = chartSvg(settings, levels, points, maximum);
+    const maximum = maxLuck(settings, levels, points, rooms);
+    const svg = chartSvg(settings, levels, points, maximum, rooms);
     const onMove = (event) => {
       const box = event.currentTarget.getBoundingClientRect();
       const scale = box.width / WIDTH;
@@ -195,13 +215,15 @@
   function LuckView({ entry }) {
     const [levels, setLevels] = React.useState(DEFAULT_LEVELS);
     const [points, setPoints] = React.useState(0);
+    const [rooms, setRooms] = React.useState(DEFAULT_ROOMS);
     const settings = toSettings(entryData(entry));
     return h("div", { style: { padding: "4px 0", overflowX: "auto" } },
       h("div", { style: { marginBottom: "8px" } },
         h(IntInput, { label: "Étages", value: levels, min: 1, max: MAX_LEVELS, onChange: setLevels }),
+        h(IntInput, { label: "Salles déblayées par étage", value: rooms, min: 0, max: MAX_ROOMS, onChange: setRooms }),
         h(IntInput, { label: "Points de chance affichés", value: points, min: -99, max: 99, onChange: setPoints })),
-      h(Chart, { settings, levels, points }),
-      h(LevelTable, { settings, levels, points }));
+      h(Chart, { settings, levels, points, rooms }),
+      h(LevelTable, { settings, levels, points, rooms }));
   }
 
   function Control(props) {

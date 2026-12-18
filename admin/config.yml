@@ -4569,7 +4569,7 @@ collections:
             label: "Paliers"
             widget: "difficulty-table"
             required: true
-            hint: "Une ligne par palier (0 = le plus facile, toujours ouvert ; chacun s'ouvre une fois une partie gagnée au précédent), une colonne par étage du donjon, dans l'ordre : part des cases d'une salle qui portent un danger (0.15 = 15 %, de 0 à 0.5). Puis les éclats de lumière ajoutés à ceux que lâche chaque boss vaincu. « Dangers » : ce que le jeu affiche sous le palier (dangers en plus qu'au palier 0, sur tout le donjon). Autant d'étages que le donjon (vérifié par les données). Les salles de boss gardent leur propre densité."
+            hint: "Une ligne par palier, 3 au plus (0 = le plus facile, toujours ouvert ; chacun s'ouvre une fois une partie gagnée au précédent), une colonne par étage du donjon, dans l'ordre : part des cases d'une salle qui portent un danger (0.15 = 15 %, de 0 à 0.5). Puis les éclats de lumière ajoutés à ceux que lâche chaque boss vaincu. « Dangers » : ce que le jeu affiche sous le palier (dangers en plus qu'au palier 0, sur tout le donjon). Autant d'étages que le donjon (vérifié par les données). Les salles de boss gardent leur propre densité."
   - name: "luck"
     label: "Chance"
     icon: "casino"

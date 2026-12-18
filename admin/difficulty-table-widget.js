@@ -14,6 +14,8 @@
   const MAX_BONUS = 999;
   const DEFAULT_DENSITY = 0.15;
   const DEFAULT_LEVELS = 5;
+  // DifficultySettings.MAX_TIERS (GD-631: three tiers).
+  const MAX_TIERS = 3;
 
   // --- Pure logic (no DOM), also used by the tests in the browser console. ---
 
@@ -80,6 +82,7 @@
   function getErrors(tiers) {
     if (tiers.length === 0) return ["Aucun palier."];
     const errors = [];
+    if (tiers.length > MAX_TIERS) errors.push(`${tiers.length} paliers, ${MAX_TIERS} au plus.`);
     const count = levelCount(tiers);
     tiers.forEach((tier, index) => {
       if (tier.mine_densities.length !== count) errors.push(`Palier ${index} : ${tier.mine_densities.length} étage(s) au lieu de ${count}.`);
@@ -90,7 +93,7 @@
     return errors;
   }
 
-  window.DifficultyTable = { toTiers, levelCount, setLevelCount, addTier, setDensity, setBonus, extraHazardPercent, getErrors };
+  window.DifficultyTable = { MAX_TIERS, toTiers, levelCount, setLevelCount, addTier, setDensity, setBonus, extraHazardPercent, getErrors };
 
   // --- Field type ---
 
@@ -172,7 +175,7 @@
     return h("div", { style: { padding: "4px 0", overflowX: "auto" } },
       h(Table, { tiers, readOnly, onChange, forID }),
       h("div", null,
-        button("+ Palier", false, () => addTier(tiers)),
+        button("+ Palier", tiers.length >= MAX_TIERS, () => addTier(tiers)),
         button("− Palier", tiers.length <= 1, () => tiers.slice(0, -1)),
         button("+ Étage", false, () => setLevelCount(tiers, count + 1)),
         button("− Étage", count <= 1, () => setLevelCount(tiers, count - 1))),

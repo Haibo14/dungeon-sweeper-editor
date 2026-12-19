@@ -3880,6 +3880,20 @@ collections:
         required: false
         default: 6
         hint: "Nombre fixe de salles à déblayer de l'étage (salle de départ comprise), jamais tiré. Les salles des coffres, marchands, salles mystères et la salle du boss s'y ajoutent. Lu aussi par le graphique de la chance. Vide = 6."
+      - name: "room_density_factors"
+        label: "Salles : densité par salle"
+        widget: "list"
+        required: false
+        hint: "Facteur de la densité de dangers de chaque salle à déblayer, dans l'ordre du chemin : la salle de départ en haut, la salle avant le boss en bas. La salle prend la densité du palier de difficulté pour cet étage (collection « Difficulté ») multipliée par son facteur (densité plafonnée à 0,5). Autant de lignes que « Salles : nombre », ou aucune. Vide = 1 partout. La salle du boss garde la densité de l'étage plus celle du boss."
+        field:
+          name: "factor"
+          label: "Facteur"
+          widget: "number"
+          value_type: "float"
+          min: 0
+          max: 3
+          step: 0.05
+          default: 1
       - name: "min_room_size"
         label: "Salles : taille min"
         widget: "number"

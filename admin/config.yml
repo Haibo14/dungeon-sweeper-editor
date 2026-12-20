@@ -3869,12 +3869,7 @@ collections:
         step: 1
         required: false
         default: 6
-        hint: "Nombre fixe de salles à déblayer de l'étage (salle de départ comprise), jamais tiré. Les salles des coffres, marchands, salles mystères et la salle du boss s'y ajoutent. Lu aussi par le graphique de la chance. Vide = 6."
-      - name: "tier_densities"
-        label: "Salles : densités par palier"
-        widget: "room-density-table"
-        required: false
-        hint: "Part des cases de chaque salle qui portent un danger (0.15 = 15 %, de 0 à 0.5), saisie salle par salle : une ligne par palier de difficulté (0 = le plus facile ; autant de lignes que de paliers de la collection « Difficulté », vérifié par les données), une colonne par salle à déblayer dans l'ordre du chemin (S1 = salle de départ ; autant que « Salles : nombre », colonnes ajoutées ou retirées avec lui), puis la salle du boss (dangers en plus des cases du boss, si l'étage a un boss). « Moyenne » : celle des salles, sans le boss. Moyennes et graphique de tous les étages : collection « Difficulté »."
+        hint: "Nombre fixe de salles à déblayer de l'étage (salle de départ comprise), jamais tiré. Les salles des coffres, marchands, salles mystères et la salle du boss s'y ajoutent. Lu aussi par le graphique de la chance et par les tableaux de densités de la collection « Difficulté » (une colonne par salle). Vide = 6."
       - name: "min_room_size"
         label: "Salles : taille min"
         widget: "number"
@@ -4548,7 +4543,7 @@ collections:
   - name: "difficulty"
     label: "Difficulté"
     icon: "trending_up"
-    description: "Paliers de difficulté choisis sur l'écran du héros (DS-152) : éclats de lumière en plus par boss vaincu, et statistiques en lecture seule des densités de dangers saisies salle par salle dans les étages ; format : docs/data/format-player.md du dépôt du jeu. Un seul fichier, data/difficulty/difficulty_settings.json."
+    description: "Paliers de difficulté choisis sur l'écran du héros (DS-152) : densité de dangers de chaque salle de chaque étage, éclats de lumière en plus par boss vaincu, moyennes et graphique ; format : docs/data/format-player.md du dépôt du jeu. Un seul fichier, data/difficulty/difficulty_settings.json."
     format: "json"
     files:
       - name: "difficulty_settings"
@@ -4564,7 +4559,7 @@ collections:
             label: "Paliers"
             widget: "difficulty-table"
             required: true
-            hint: "Une ligne par palier, 3 au plus (0 = le plus facile, toujours ouvert ; chacun s'ouvre une fois une partie gagnée au précédent) : les éclats de lumière ajoutés à ceux que lâche chaque boss vaincu. Les densités de dangers se saisissent salle par salle dans chaque étage (« Salles : densités par palier ») ; ici, en lecture seule après avoir ouvert l'aperçu une fois : densité moyenne de chaque palier, « Dangers » (ce que le jeu affiche sous le palier : dangers en plus qu'au palier 0), moyennes et boss de chaque étage, et un graphique : une courbe par palier sur toutes les salles du donjon, étage par étage (losange = salle du boss, pointillés = moyenne de l'étage)."
+            hint: "Un tableau par palier (3 au plus ; 0 = le plus facile, toujours ouvert ; chacun s'ouvre une fois une partie gagnée au précédent) : une ligne par étage du donjon, une colonne par salle à déblayer dans l'ordre du chemin (S1 = salle de départ), puis la salle du boss (dangers en plus des cases du boss) et la moyenne des salles. Chaque case : part des cases de la salle qui portent un danger (0.15 = 15 %, de 0 à 0.5). Au-dessus de chaque tableau, les éclats de lumière ajoutés à ceux que lâche chaque boss vaincu, la moyenne du palier et ses dangers en plus qu'au palier 0 (ce que montre le jeu). Le nombre d'étages et de salles vient du donjon et des étages (« Salles : nombre ») : ouvrir l'aperçu une fois pour que les tableaux les suivent (une salle ou un étage ajouté reprend les valeurs du dernier). En dessous, un graphique : une courbe par palier sur toutes les salles, étage par étage (losange = boss, pointillés = moyenne de l'étage)."
   - name: "luck"
     label: "Chance"
     icon: "casino"

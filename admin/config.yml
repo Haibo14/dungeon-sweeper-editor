@@ -4672,3 +4672,126 @@ collections:
             widget: "budget-targets"
             required: false
             hint: "Budget visé par chaque rareté, pour chaque sorte d'objet, et par palier pour les monstres : au-dessus, le champ « Budget » est en rouge."
+  - name: "reference"
+    label: "Joueur de référence"
+    icon: "person_check"
+    description: "Propre à l'éditeur (jamais lu par le jeu) : le joueur moyen qui arrive à chaque étage (héros, arme, armures, magie) et les cœurs qu'il peut perdre contre un monstre de l'étage, sans erreur et avec. Sert à la carte « Punition » de l'aperçu des monstres. Format : docs/data/editor-punishment.md du dépôt du jeu. Un seul fichier, editor_data/reference_player.json (hors de data/)."
+    format: "json"
+    files:
+      - name: "reference_player"
+        label: "Joueur de référence"
+        file: "editor_data/reference_player.json"
+        fields:
+          - name: "floors"
+            label: "Étages"
+            label_singular: "Étage"
+            widget: "list"
+            required: false
+            hint: "Un joueur de référence par étage, le premier en haut. Les étages au-delà de la liste reprennent le dernier."
+            fields:
+              - name: "hero"
+                label: "Héros"
+                widget: "relation"
+                collection: "heroes"
+                value_field: "heroes/{{slug}}"
+                display_fields:
+                  - "display_name"
+                dropdown_threshold: 0
+                required: false
+                hint: "Ses passifs comptent (armure naturelle). Vide = aucun."
+              - name: "weapon"
+                label: "Arme"
+                widget: "relation"
+                collection: "weapons"
+                value_field: "equipment/weapons/{{slug}}"
+                display_fields:
+                  - "display_name"
+                dropdown_threshold: 0
+                required: false
+                hint: "Vide = mains nues (attaque du « Joueur »)."
+              - name: "head"
+                label: "Tête"
+                widget: "relation"
+                collection: "armors"
+                value_field: "equipment/armors/{{slug}}"
+                display_fields:
+                  - "display_name"
+                dropdown_threshold: 0
+                filters:
+                  - field: "slot"
+                    values:
+                      - "Head"
+                required: false
+                hint: "Vide = rien."
+              - name: "chest"
+                label: "Torse"
+                widget: "relation"
+                collection: "armors"
+                value_field: "equipment/armors/{{slug}}"
+                display_fields:
+                  - "display_name"
+                dropdown_threshold: 0
+                filters:
+                  - field: "slot"
+                    values:
+                      - "Chest"
+                required: false
+                hint: "Vide = rien."
+              - name: "legs"
+                label: "Jambes"
+                widget: "relation"
+                collection: "armors"
+                value_field: "equipment/armors/{{slug}}"
+                display_fields:
+                  - "display_name"
+                dropdown_threshold: 0
+                filters:
+                  - field: "slot"
+                    values:
+                      - "Legs"
+                required: false
+                hint: "Vide = rien."
+              - name: "feet"
+                label: "Pieds"
+                widget: "relation"
+                collection: "armors"
+                value_field: "equipment/armors/{{slug}}"
+                display_fields:
+                  - "display_name"
+                dropdown_threshold: 0
+                filters:
+                  - field: "slot"
+                    values:
+                      - "Feet"
+                required: false
+                hint: "Vide = rien."
+              - name: "magic_tiers"
+                label: "Paliers de magie remplis"
+                widget: "number"
+                value_type: "int"
+                min: 0
+                max: 10
+                step: 1
+                default: 0
+                required: false
+                hint: "Pendant le combat : dégâts magiques en plus (un par palier) et frappes multiples au hasard (comptées si leur chance atteint 50 %)."
+              - name: "max_loss_flawless"
+                label: "Cœurs perdus au plus, sans erreur"
+                widget: "number"
+                value_type: "int"
+                min: 0
+                max: 99
+                step: 1
+                default: 0
+                required: false
+                hint: "Cible : un monstre marqué (le joueur frappe en premier) ne devrait pas coûter plus, en cœurs (1 PV = 1 cœur)."
+              - name: "max_loss_error"
+                label: "Cœurs perdus au plus, avec erreur"
+                widget: "number"
+                value_type: "int"
+                min: 0
+                max: 99
+                step: 1
+                default: 1
+                required: false
+                hint: "Cible : un monstre révélé par erreur (il frappe en premier) ne devrait pas coûter plus, en cœurs (1 PV = 1 cœur)."

@@ -636,6 +636,9 @@
         h("style", null, PREVIEW_CSS),
         h("p", { className: "db-title" }, data.display_name || "Sans nom", data.draft ? " (brouillon)" : ""),
         h("section", { className: "db-card" }, h("h2", null, "Budget"), h(BudgetView, { kind, data })),
+        // Cards added by other scripts (punishment-widget.js): {kinds, title, render(props, data)}.
+        (window.DungeonPreviewCards ?? []).filter((card) => card.kinds.includes(kind)).map((card) =>
+          h("section", { key: card.title, className: "db-card" }, h("h2", null, card.title), card.render(props, data))),
         h("section", { className: "db-card" }, h("h2", null, "Fiche"),
           fields.length
             ? h("div", { className: "db-fields" }, fields.filter((name) => name !== "draft").map((name) => WIDE_FIELDS.has(name)

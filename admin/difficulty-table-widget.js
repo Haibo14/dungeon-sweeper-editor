@@ -386,7 +386,7 @@
     const head = h("tr", null,
       h("th", { style: CELL }, "Étage"),
       rooms.map((room) => h("th", { key: room, style: CELL, title: room === 0 ? "Salle de départ" : undefined }, `S${room + 1}`)),
-      h("th", { style: CELL, title: "Salle du boss : dangers en plus des cases du boss" }, "Boss"),
+      h("th", { style: CELL, title: "Salle du boss : cases du boss comprises (jamais moins de dangers que ses cases)" }, "Boss"),
       h("th", { style: CELL, title: "Moyenne des salles à déblayer (sans le boss)" }, "Moyenne"));
     const rows = levels.map((level, levelIndex) => {
       const floor = tier.floors[levelIndex];

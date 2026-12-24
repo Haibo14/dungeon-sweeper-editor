@@ -1062,9 +1062,9 @@ collections:
                 default: 1
                 hint: "1 point = 10 %, 3 = 27 %, 5 = 41 %, 10 = 65 % (chaque point multiplie la chance d'être touché par le facteur du joueur, 0,9). Vide = 1."
           - name: "ShieldGainTrait"
-            label: "Bouclier par frappe"
+            label: "Bouclier au premier coup"
             widget: "object"
-            hint: "Points de bouclier gagnés à chaque frappe, perdus en fin de combat."
+            hint: "Points de bouclier gagnés au premier coup du combat seulement, perdus en fin de combat."
             fields:
               - name: "amount"
                 label: "Points"
@@ -1151,7 +1151,7 @@ collections:
                     value: "WEAKNESS"
                   - label: "Premier coup (dégâts)"
                     value: "OPENING_HIT"
-                  - label: "Bouclier par attaque"
+                  - label: "Bouclier au premier coup"
                     value: "SHIELD_GAIN"
                   - label: "Parade"
                     value: "PARRY"

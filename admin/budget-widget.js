@@ -112,6 +112,7 @@
     {"section": "artifact", "key": "GoldArtifactEffect", "label": "Immédiat : or", "field": "amount", "default": 1, "unit": "point"},
     {"section": "artifact", "key": "GoldDamageArtifactEffect", "label": "Passif : dégâts selon l'or", "field": "amount", "default": 1, "unit": "point"},
     {"section": "artifact", "key": "GoldPerDisarmedTrapArtifactEffect", "label": "Donjon : or par piège désarmé", "field": "amount", "default": 1, "unit": "point"},
+    {"section": "artifact", "key": "DamagePerRoomKillArtifactEffect", "label": "Passif : dégâts par monstre tué dans la salle", "field": "amount", "default": 1, "unit": "point"},
     {"section": "artifact", "key": "HealOnKillArtifactEffect", "label": "Passif : soin par monstre tué", "field": "amount", "default": 1, "unit": "point"},
     {"section": "artifact", "key": "HealOnRoomClearedArtifactEffect", "label": "Donjon : soin par salle terminée", "field": "amount", "default": 1, "unit": "point"},
     {"section": "artifact", "key": "LastingShieldArtifactEffect", "label": "Immédiat : bouclier durable", "field": "amount", "default": 1, "unit": "point"},
@@ -132,7 +133,6 @@
     {"section": "artifact", "key": "SurpriseShieldArtifactEffect", "label": "Passif : bouclier si surpris", "field": "amount", "default": 1, "unit": "point"},
     {"section": "artifact", "key": "ThornsArtifactEffect", "label": "Passif : épines", "field": "amount", "default": 1, "unit": "point"},
     {"section": "artifact", "key": "TrapAvoidArtifactEffect", "label": "Donjon : pièges évités (%)", "field": "amount", "default": 1, "unit": "point"},
-    {"section": "artifact", "key": "TrapDamageReductionArtifactEffect", "label": "Donjon : dégâts des pièges réduits", "field": "amount", "default": 1, "unit": "point"},
     {"section": "artifact", "key": "TrapsFlaggedArtifactEffect", "label": "Donjon : pièges marqués à l'entrée", "field": "amount", "default": 1, "unit": "point"},
     // Monsters (follow-up of DS-193): stats of one tier, attack effects
     // priced with the "effect" section, behaviors below.

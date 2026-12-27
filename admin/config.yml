@@ -3971,7 +3971,7 @@ collections:
         widget: "object"
         required: false
         collapsed: true
-        hint: "Récompense posée au sol de chaque salle terminée (or, une potion ou des éclats de lumière, ramassée en marchant dessus), Vide = réglages par défaut du jeu."
+        hint: "Récompense posée au sol de chaque salle terminée (or, une potion, des éclats de lumière ou une orbe de magie, ramassée en marchant dessus), Vide = réglages par défaut du jeu."
         fields:
           - name: "gold_weight"
             label: "Poids : or"
@@ -3982,7 +3982,7 @@ collections:
             step: 0.1
             required: false
             default: 60.0
-            hint: "Chances relatives de chaque sorte de récompense (une seule par salle : or, une potion ou des éclats). Vide = 60."
+            hint: "Chances relatives de chaque sorte de récompense (une seule par salle : or, une potion, des éclats ou une orbe de magie). Vide = 60."
           - name: "min_gold"
             label: "Or : min"
             widget: "number"
@@ -4071,6 +4071,16 @@ collections:
             required: false
             default: 1
             hint: "0 = jamais d'éclats. Vide = 1."
+          - name: "magic_orb_weight"
+            label: "Poids : orbe de magie"
+            widget: "number"
+            value_type: "float"
+            min: 0
+            max: 100
+            step: 0.1
+            required: false
+            default: 0.0
+            hint: "Orbe qui donne d'un coup les points d'un palier de magie ; reste au sol si la magie est pleine. 0 ou vide = jamais."
           - name: "boss_light_shards"
             label: "Éclats de lumière du boss"
             widget: "number"

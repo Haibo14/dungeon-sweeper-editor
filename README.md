@@ -14,7 +14,9 @@ Pour l'instant : armes (`data/equipment/weapons/*.json`), armures
 (`data/levels/*.json`, sans création ni suppression : leur ordre est dans
 la collection « Donjon »), réglages du donjon (`data/dungeon/dungeon.json`), prix
 (`data/prices/equipment_prices.json`), joueur (`data/player/player.json`), héros
-(`data/heroes/*.json`) et boss (`data/bosses/*.json`).
+(`data/heroes/*.json`), boss (`data/bosses/*.json`), sons du jeu
+(`data/sounds/*.json`, sans création ni suppression) et bibliothèque de sons
+(`editor_data/sound_library.json`).
 
 ## Contenu
 
@@ -56,6 +58,12 @@ la collection « Donjon »), réglages du donjon (`data/dungeon/dungeon.json`), 
   champs de la fiche « Chance » pendant qu'on les change. N'écrit jamais de
   valeur (champ vide, omis du fichier). Il recopie `LuckSettings.get_odds()`
   du jeu : les garder en phase.
+- `admin/sound-widget.js` : nos types de champ `sound-files` (sons d'un moment
+  du jeu, avec écoute et choix dans la bibliothèque) et `sound-library` (tous
+  les fichiers, avec écoute, note et usages), sans dépendance. Les sons sont
+  achetés : **ne jamais en copier ici** (dépôt public), ils sont lus dans le
+  dépôt privé avec le jeton de la personne connectée. Détail :
+  `docs/data/editor-sounds.md` du dépôt du jeu.
 - `admin/vendor/immutable.es.js` : Immutable.js **5.1.9** (licence MIT,
   `admin/vendor/immutable.LICENSE.txt`). Sveltia l'importe depuis
   `unpkg.com/immutable@5.1.9/dist/immutable.es.js` dès qu'un type de champ

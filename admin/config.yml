@@ -1,4 +1,4 @@
-# Sveltia CMS - données d'équilibrage de DungeonSweeper (armes, armures, monstres, étages, biomes, pièges, artéfacts, potions, prix, joueur, héros, boss, donjon, malédictions, récompenses de malédiction et puzzles).
+# Sveltia CMS - données d'équilibrage de DungeonSweeper (armes, armures, monstres, étages, biomes, pièges, artéfacts, potions, prix, joueur, héros, boss, donjon, malédictions, récompenses de malédiction et puzzles, sons).
 # Champs tirés des JSON Schema du dépôt du jeu (schema/). Ne contient aucune donnée de jeu.
 backend:
   name: "github"
@@ -4805,3 +4805,163 @@ collections:
                 default: 1
                 required: false
                 hint: "Cible : un monstre révélé par erreur (il frappe en premier) ne devrait pas coûter plus, en cœurs (1 PV = 1 cœur)."
+  - divider: true
+  - name: "sounds"
+    label: "Sons du jeu"
+    label_singular: "Son"
+    icon: "volume_up"
+    description: "Ce que l'on entend à chaque moment du jeu (format : docs/data/format-sounds.md du dépôt du jeu) : un fichier JSON par moment, dans data/sounds/. Les moments viennent du code : on ne peut ni en créer ni en supprimer ici, seulement changer leurs sons. Sons et musiques : Leohpaz."
+    folder: "data/sounds"
+    media_folder: "/assets/audio"
+    public_folder: "/assets/audio"
+    extension: "json"
+    format: "json"
+    create: false
+    delete: false
+    identifier_field: "label"
+    summary: "{{label}}"
+    sortable_fields:
+      fields:
+        - "label"
+      default:
+        field: "label"
+        direction: "ascending"
+    view_filters:
+      filters:
+        - name: "silent"
+          label: "Muets exprès"
+          field: "silent"
+          pattern: true
+    view_groups:
+      groups:
+        - name: "category"
+          label: "Catégorie"
+          field: "label"
+          pattern: "^[^:]+"
+      default: "category"
+    fields:
+      - name: "label"
+        label: "Moment"
+        widget: "string"
+        required: true
+        readonly: true
+        hint: "Catégorie, puis moment du jeu. « (par défaut) » : entendu quand la variante demandée n'a pas de son à elle."
+      - name: "context"
+        label: "Quand l'entend-on ?"
+        widget: "text"
+        required: true
+        hint: "Note de contexte pour s'y retrouver. Jamais lue par le jeu : à compléter librement."
+      - name: "files"
+        label: "Sons"
+        widget: "sound-files"
+        required: false
+        hint: "Plusieurs sons : le jeu en tire un au hasard à chaque fois, jamais deux fois de suite le même. Pour un son très répété (pas, coups), en mettre au moins 3. ▶ joue le son au volume réglé ci-dessous ; les musiques tournent en boucle, comme dans le jeu. Musiques : un seul fichier."
+      - name: "volume_db"
+        label: "Volume (dB)"
+        widget: "number"
+        value_type: "float"
+        min: -40
+        max: 12
+        step: 0.5
+        required: false
+        default: 0
+        hint: "0 = volume du fichier. 3 dB de plus ou de moins s'entend nettement ; 10 dB de moins semble deux fois moins fort. Vide = 0."
+      - name: "pitch_variation"
+        label: "Variation de hauteur (%)"
+        widget: "number"
+        value_type: "int"
+        min: 0
+        max: 50
+        step: 1
+        required: false
+        default: 0
+        hint: "Plus grave ou plus aigu au hasard à chaque fois, pour qu'un son répété lasse moins. 3 à 6 suffit ; 0 pour les musiques et les petites mélodies. Vide = 0."
+      - name: "volume_variation_db"
+        label: "Variation de volume (dB)"
+        widget: "number"
+        value_type: "float"
+        min: 0
+        max: 12
+        step: 0.5
+        required: false
+        default: 0
+        hint: "Un peu plus ou moins fort au hasard à chaque fois. Vide = 0."
+      - name: "silent"
+        label: "Muet exprès"
+        widget: "boolean"
+        required: false
+        default: false
+        hint: "Coché : ce moment ne fait aucun bruit, même avec des sons ci-dessus."
+      - name: "resume"
+        label: "Reprendre où elle en était"
+        widget: "boolean"
+        required: false
+        default: false
+        hint: "Musiques seulement. Coché : la musique continue là où on l'avait laissée au lieu de repartir du début (exploration, après un combat)."
+      - name: "cooldown"
+        label: "Délai minimum (secondes)"
+        widget: "number"
+        value_type: "float"
+        min: 0
+        max: 2
+        step: 0.01
+        required: false
+        default: 0
+        hint: "Temps réel avant que le même moment puisse sonner de nouveau, pour les sons en rafale. Vide = 0."
+      - name: "max_voices"
+        label: "En même temps, au plus"
+        widget: "number"
+        value_type: "int"
+        min: 1
+        max: 8
+        step: 1
+        required: false
+        default: 4
+        hint: "Nombre de copies de ce son qui peuvent se superposer. Vide = 4."
+      - name: "priority"
+        label: "Priorité"
+        widget: "select"
+        required: false
+        default: 1
+        options:
+          - label: "Faible"
+            value: 0
+          - label: "Normale"
+            value: 1
+          - label: "Haute"
+            value: 2
+          - label: "Critique"
+            value: 3
+        hint: "Quand trop de sons jouent à la fois (12), un son plus important coupe le plus faible. Vide = normale."
+      - name: "bus"
+        label: "Réglage de volume suivi"
+        widget: "select"
+        required: true
+        default: "SFX"
+        options:
+          - label: "Effets"
+            value: "SFX"
+          - label: "Interface (volume des effets)"
+            value: "UI"
+          - label: "Ambiance (volume des effets)"
+            value: "Ambience"
+          - label: "Musique"
+            value: "Music"
+        hint: "Curseur des réglages du jeu qui commande ce son. À laisser tel quel, sauf besoin particulier."
+  - name: "sound_library"
+    label: "Bibliothèque de sons"
+    icon: "library_music"
+    description: "Tous les fichiers de sons et de musique du jeu, à écouter et à annoter, avec les moments qui les utilisent. Propre à l'éditeur (jamais lu par le jeu). Un seul fichier, editor_data/sound_library.json (hors de data/), refait par build_sound_library.gd quand un son est ajouté. Sons et musiques : Leohpaz."
+    format: "json"
+    files:
+      - name: "sound_library"
+        label: "Bibliothèque de sons"
+        file: "editor_data/sound_library.json"
+        media_folder: "/assets/audio"
+        public_folder: "/assets/audio"
+        fields:
+          - name: "sounds"
+            label: "Sons"
+            widget: "sound-library"
+            required: false
+            hint: "▶ écoute le son au volume du fichier ; les musiques tournent en boucle. La note s'enregistre avec la fiche. Pour changer le son d'un moment du jeu, aller dans « Sons du jeu »."

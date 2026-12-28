@@ -1,4 +1,4 @@
-# Sveltia CMS - données d'équilibrage de DungeonSweeper (armes, armures, monstres, étages, biomes, pièges, artéfacts, potions, prix, joueur, héros, boss, donjon, malédictions, récompenses de malédiction et puzzles, textes du tutoriel, sons).
+# Sveltia CMS - données d'équilibrage de DungeonSweeper (armes, armures, monstres, étages, biomes, pièges, artéfacts, potions, prix, joueur, héros, boss, donjon, malédictions, récompenses de malédiction et puzzles, textes du tutoriel, textes des astuces, sons).
 # Champs tirés des JSON Schema du dépôt du jeu (schema/). Ne contient aucune donnée de jeu.
 backend:
   name: "github"
@@ -4900,6 +4900,41 @@ collections:
             widget: "text"
             required: false
             hint: "Remplace la phrase sur téléphone et tablette, quand le geste change (« touche » au lieu de « clic gauche »). Vide = la même phrase. À changer aussi si la phrase change."
+  - name: "tip_texts"
+    label: "Textes des astuces"
+    label_singular: "Astuce"
+    icon: "lightbulb"
+    description: "Textes des astuces en partie, en français, une fiche par astuce (editor_data/tip_texts/, propre à l'éditeur, jamais lu par le jeu). Au merge de balance, Claude corrige les fautes, traduit dans les autres langues et met le jeu à jour : un changement ne se voit en jeu qu'après ce merge. Seuls les textes se changent ici, pas le moment où une astuce apparaît."
+    folder: "editor_data/tip_texts"
+    extension: "json"
+    format: "json"
+    create: false
+    delete: false
+    identifier_field: "title"
+    summary: "{{title}}"
+    sortable_fields:
+      fields:
+        - "title"
+      default:
+        field: "title"
+        direction: "ascending"
+    fields:
+      - name: "title"
+        label: "Astuce"
+        widget: "string"
+        required: true
+        readonly: true
+        hint: "Sujet de l'astuce et moment où elle apparaît, une seule fois. Jamais montré en jeu."
+      - name: "text"
+        label: "Texte"
+        widget: "text"
+        required: true
+        hint: "Texte de la bulle, en français. Court : la bulle s'affiche en bas, par-dessus la salle."
+      - name: "touch_text"
+        label: "Texte au tactile"
+        widget: "text"
+        required: false
+        hint: "Remplace le texte sur téléphone et tablette, quand le geste change (« touche » au lieu de « clic gauche »). Vide = le même texte. À changer aussi si le texte change."
   - name: "sounds"
     label: "Sons du jeu"
     label_singular: "Son"

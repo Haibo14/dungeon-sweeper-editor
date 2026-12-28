@@ -4831,6 +4831,29 @@ collections:
         required: true
         readonly: true
         hint: "Ordre et nom de la salle, pour s'y retrouver ici. Jamais montré en jeu."
+      - name: "prologue"
+        label: "Texte sur fond noir"
+        label_singular: "Phrase sur fond noir"
+        widget: "list"
+        required: false
+        allow_add: false
+        allow_remove: false
+        allow_duplicate: false
+        allow_reorder: false
+        collapsed: false
+        summary: "{{fields.text}}"
+        hint: "Le prologue, avant la salle d'introduction : un écran noir par texte, avec Continuer. Vide dans les autres salles."
+        fields:
+          - name: "text"
+            label: "Texte"
+            widget: "text"
+            required: true
+            hint: "Texte centré sur l'écran noir, en français."
+          - name: "touch_text"
+            label: "Texte au tactile"
+            widget: "text"
+            required: false
+            hint: "Remplace le texte sur téléphone et tablette. Vide = le même texte."
       - name: "steps"
         label: "Phrases de la salle"
         label_singular: "Phrase"

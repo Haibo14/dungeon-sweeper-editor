@@ -1,4 +1,4 @@
-# Sveltia CMS - données d'équilibrage de DungeonSweeper (armes, armures, monstres, étages, biomes, pièges, artéfacts, potions, prix, joueur, héros, boss, donjon, malédictions, récompenses de malédiction et puzzles, sons).
+# Sveltia CMS - données d'équilibrage de DungeonSweeper (armes, armures, monstres, étages, biomes, pièges, artéfacts, potions, prix, joueur, héros, boss, donjon, malédictions, récompenses de malédiction et puzzles, textes du tutoriel, sons).
 # Champs tirés des JSON Schema du dépôt du jeu (schema/). Ne contient aucune donnée de jeu.
 backend:
   name: "github"
@@ -4806,6 +4806,77 @@ collections:
                 required: false
                 hint: "Cible : un monstre révélé par erreur (il frappe en premier) ne devrait pas coûter plus, en cœurs (1 PV = 1 cœur)."
   - divider: true
+  - name: "tutorial_texts"
+    label: "Textes du tutoriel"
+    label_singular: "Salle du tutoriel"
+    icon: "chat"
+    description: "Phrases de la bulle du tutoriel, en français, une fiche par salle (editor_data/tutorial_texts/, propre à l'éditeur, jamais lu par le jeu). Au merge de balance, Claude corrige les fautes, traduit dans les autres langues et met le jeu à jour : un changement ne se voit en jeu qu'après ce merge. Seuls les textes se changent ici, pas le nombre ni l'ordre des phrases."
+    folder: "editor_data/tutorial_texts"
+    extension: "json"
+    format: "json"
+    create: false
+    delete: false
+    identifier_field: "title"
+    summary: "{{title}}"
+    sortable_fields:
+      fields:
+        - "title"
+      default:
+        field: "title"
+        direction: "ascending"
+    fields:
+      - name: "title"
+        label: "Salle"
+        widget: "string"
+        required: true
+        readonly: true
+        hint: "Ordre et nom de la salle, pour s'y retrouver ici. Jamais montré en jeu."
+      - name: "steps"
+        label: "Phrases de la salle"
+        label_singular: "Phrase"
+        widget: "list"
+        required: false
+        allow_add: false
+        allow_remove: false
+        allow_duplicate: false
+        allow_reorder: false
+        collapsed: false
+        summary: "{{fields.text}}"
+        hint: "Dans l'ordre où le joueur les voit. Certaines n'apparaissent que dans un cas précis (après une erreur, par exemple)."
+        fields:
+          - name: "text"
+            label: "Phrase"
+            widget: "text"
+            required: true
+            hint: "Texte de la bulle, en français. Court : la bulle prend la hauteur de la plus longue phrase de la salle."
+          - name: "touch_text"
+            label: "Phrase au tactile"
+            widget: "text"
+            required: false
+            hint: "Remplace la phrase sur téléphone et tablette, quand le geste change (« touche » au lieu de « clic gauche »). Vide = la même phrase. À changer aussi si la phrase change."
+      - name: "combat_notes"
+        label: "Phrases pendant le combat"
+        label_singular: "Phrase de combat"
+        widget: "list"
+        required: false
+        allow_add: false
+        allow_remove: false
+        allow_duplicate: false
+        allow_reorder: false
+        collapsed: false
+        summary: "{{fields.text}}"
+        hint: "Le combat se met en pause pour les montrer. Vide dans une salle sans phrase de combat."
+        fields:
+          - name: "text"
+            label: "Phrase"
+            widget: "text"
+            required: true
+            hint: "Texte de la bulle, en français. Court : la bulle prend la hauteur de la plus longue phrase de la salle."
+          - name: "touch_text"
+            label: "Phrase au tactile"
+            widget: "text"
+            required: false
+            hint: "Remplace la phrase sur téléphone et tablette, quand le geste change (« touche » au lieu de « clic gauche »). Vide = la même phrase. À changer aussi si la phrase change."
   - name: "sounds"
     label: "Sons du jeu"
     label_singular: "Son"

@@ -4634,6 +4634,65 @@ collections:
             widget: "text"
             required: false
             hint: "Ce que les effets existants ne savent pas faire, en langage naturel. Jamais lu par le jeu : Claude le lit avec /implement-pending, puis vide le champ une fois implémenté."
+          - name: "run_end_light_shards"
+            label: "Éclats de fin de partie"
+            widget: "number"
+            value_type: "int"
+            min: 0
+            max: 999
+            step: 1
+            required: false
+            default: 0
+            hint: "Éclats de lumière gagnés à la fin de chaque partie, gagnée ou perdue, pour les déblocages (DS-281). Rien pour une partie abandonnée. 0 ou vide = rien."
+          - name: "run_end_boss_light_shards"
+            label: "Éclats de fin de partie par boss"
+            widget: "number"
+            value_type: "int"
+            min: 0
+            max: 999
+            step: 1
+            required: false
+            default: 0
+            hint: "Éclats de lumière gagnés en fin de partie pour chaque boss vaincu, même si la partie est abandonnée. En plus de ceux que le boss lâche. 0 ou vide = rien."
+          - name: "run_end_bonuses"
+            label: "Bonus de difficulté en fin de partie"
+            label_singular: "Bonus"
+            widget: "list"
+            required: false
+            collapsed: true
+            hint: "Éclats de lumière gagnés en fin de partie selon le palier de difficulté et les boss vaincus, même si la partie est abandonnée. Les bonus obtenus s'ajoutent."
+            summary: "Palier {{fields.min_tier}}, {{fields.min_bosses}} boss : +{{fields.light_shards}}"
+            fields:
+              - name: "min_tier"
+                label: "Palier minimum"
+                widget: "number"
+                value_type: "int"
+                min: 0
+                max: 2
+                step: 1
+                required: true
+                default: 1
+                hint: "Palier de difficulté de la partie, au moins (0 = le premier palier, 1 = le deuxième, 2 = le troisième)."
+              - name: "min_bosses"
+                label: "Boss vaincus au minimum"
+                widget: "number"
+                value_type: "int"
+                min: 0
+                max: 99
+                step: 1
+                required: true
+                default: 1
+                hint: "Boss à vaincre dans la partie, au moins ; pas plus que le nombre d'étages."
+              - name: "light_shards"
+                label: "Éclats"
+                widget: "number"
+                value_type: "int"
+                min: 0
+                max: 999
+                step: 1
+                required: true
+                default: 0
+                hint: "Éclats de lumière du bonus."
           - name: "tiers"
             label: "Paliers"
             widget: "difficulty-table"

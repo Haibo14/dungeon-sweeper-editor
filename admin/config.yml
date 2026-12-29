@@ -31,6 +31,7 @@ collections:
     sortable_fields:
       fields:
         - "display_name"
+        - "unlock_price"
       default:
         field: "display_name"
         direction: "ascending"
@@ -45,6 +46,16 @@ collections:
         widget: "string"
         required: true
         hint: "Nom affiché à l'écran de choix. Donne aussi le nom du fichier d'un nouveau héros (« Voleur » → voleur.json). Un nouveau héros n'apparaît à l'écran de choix que si « Héros proposés » (collection « Joueur ») le liste, ou si cette liste est vide."
+      - name: "unlock_price"
+        label: "Prix de déblocage"
+        widget: "number"
+        value_type: "int"
+        min: 0
+        max: 9999
+        step: 1
+        required: false
+        default: 0
+        hint: "Éclats de lumière à payer une seule fois, sur l'écran « Déblocages » du menu principal, pour que ce héros soit jouable. 0 : disponible dès le début. Il faut au moins un héros à 0 et non verrouillé."
       - name: "sprite_frames"
         label: "Apparence"
         widget: "image"
@@ -558,6 +569,7 @@ collections:
         - "display_name"
         - "category"
         - "rarity"
+        - "unlock_price"
       default:
         field: "category"
         direction: "ascending"
@@ -706,6 +718,16 @@ collections:
             value: "R3_EPIC"
           - label: "Légendaire"
             value: "R4_LEGENDARY"
+      - name: "unlock_price"
+        label: "Prix de déblocage"
+        widget: "number"
+        value_type: "int"
+        min: 0
+        max: 9999
+        step: 1
+        required: false
+        default: 0
+        hint: "Éclats de lumière à payer une seule fois, sur l'écran « Déblocages » du menu principal, pour que cette arme apparaisse en jeu. 0 : disponible dès le début. Un héros garde son arme de départ même si elle n'est pas débloquée."
       - name: "category"
         label: "Type"
         widget: "select"
@@ -1369,6 +1391,7 @@ collections:
         - "display_name"
         - "slot"
         - "rarity"
+        - "unlock_price"
       default:
         field: "slot"
         direction: "ascending"
@@ -1460,6 +1483,16 @@ collections:
             value: "R3_EPIC"
           - label: "Légendaire"
             value: "R4_LEGENDARY"
+      - name: "unlock_price"
+        label: "Prix de déblocage"
+        widget: "number"
+        value_type: "int"
+        min: 0
+        max: 9999
+        step: 1
+        required: false
+        default: 0
+        hint: "Éclats de lumière à payer une seule fois, sur l'écran « Déblocages » du menu principal, pour que cette armure apparaisse en jeu. 0 : disponible dès le début. Un héros garde son kit de départ même s'il n'est pas débloqué."
       - name: "slot"
         label: "Emplacement"
         widget: "select"
@@ -1802,6 +1835,7 @@ collections:
       fields:
         - "display_name"
         - "rarity"
+        - "unlock_price"
       default:
         field: "rarity"
         direction: "ascending"
@@ -1874,6 +1908,16 @@ collections:
             value: "R3_EPIC"
           - label: "Légendaire"
             value: "R4_LEGENDARY"
+      - name: "unlock_price"
+        label: "Prix de déblocage"
+        widget: "number"
+        value_type: "int"
+        min: 0
+        max: 9999
+        step: 1
+        required: false
+        default: 0
+        hint: "Éclats de lumière à payer une seule fois, sur l'écran « Déblocages » du menu principal, pour que cet artéfact apparaisse en jeu. 0 : disponible dès le début."
       - name: "effects"
         label: "Effets"
         label_singular: "Effet"

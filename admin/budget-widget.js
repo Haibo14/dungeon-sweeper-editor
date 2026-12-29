@@ -119,6 +119,7 @@
     {"section": "artifact", "key": "LuckArtifactEffect", "label": "Butin : chance", "field": "amount", "default": 1, "unit": "point"},
     {"section": "artifact", "key": "MagicGainArtifactEffect", "label": "Magie : gain de magie", "field": "amount", "default": 1, "unit": "point"},
     {"section": "artifact", "key": "MagicPowerArtifactEffect", "label": "Magie : paliers de magie", "field": "amount", "default": 1, "unit": "point"},
+    {"section": "artifact", "key": "MarkOnDisarmArtifactEffect", "label": "Donjon : pièges marqués par piège désarmé", "field": "amount", "default": 1, "unit": "point"},
     {"section": "artifact", "key": "MaxHealthArtifactEffect", "label": "Immédiat : PV max", "field": "amount", "default": 1, "unit": "point"},
     {"section": "artifact", "key": "MaxHealthLossArtifactEffect", "label": "Immédiat : PV max perdus", "field": "amount", "default": 1, "unit": "point"},
     {"section": "artifact", "key": "MonsterWeaknessArtifactEffect", "label": "Passif : faiblesse des monstres", "field": "amount", "default": 1, "unit": "point"},

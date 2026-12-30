@@ -727,7 +727,7 @@ collections:
         step: 1
         required: false
         default: 0
-        hint: "Éclats de lumière à payer une seule fois, sur l'écran « Déblocages » du menu principal, pour que toutes les armes du même type apparaissent en jeu : elles se débloquent ensemble, en un seul achat. Mettre le même prix à toutes les armes du type (vérifié avant le merge). 0 : disponibles dès le début. Un héros garde son arme de départ même si elle n'est pas débloquée."
+        hint: "Éclats de lumière à payer une seule fois, sur l'écran « Déblocages » du menu principal, pour que toutes les armes du même type apparaissent en jeu : elles se débloquent ensemble, en un seul achat. Changer le prix d'une seule arme suffit : les autres armes du type le prennent au merge. 0 : disponibles dès le début. Un héros garde son arme de départ même si elle n'est pas débloquée."
       - name: "category"
         label: "Type"
         widget: "select"

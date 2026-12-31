@@ -38,7 +38,7 @@
       "monsters/chort": "Chort",
       "monsters/doc": "Doc",
       "monsters/goblin": "Goblin",
-      "monsters/ice_zombie": "Ice Zombie",
+      "monsters/ice_zombie": "Frost Mandrake",
       "monsters/imp": "Imp",
       "monsters/masked_orc": "Masked Orc",
       "monsters/muddy": "Muddy",
@@ -50,9 +50,9 @@
       "monsters/small_swampy": "Small Swampy",
       "monsters/tiny_slug": "Tiny Slug",
       "monsters/tiny_swampy": "Tiny Swampy",
-      "monsters/tiny_zombie": "Tiny Zombie",
+      "monsters/tiny_zombie": "Tiny Mandrake",
       "monsters/wogol": "Wogol",
-      "monsters/zombie": "Zombie",
+      "monsters/zombie": "Mandrake",
     },
   };
 

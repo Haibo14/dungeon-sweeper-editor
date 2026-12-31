@@ -24,7 +24,8 @@
 //   weapon pierces shields;
 // - the player's bonus damage (tiers of magic with MagicDamageTrait) goes to
 //   the first DamageEffect of each strike; MultiStrikeTrait strikes the same
-//   target again; RecoveryTrait skips turns after each attacking turn;
+//   target again (at random with points per tier of magic: counted when their
+//   chance reaches 50 %); RecoveryTrait skips turns after each attacking turn;
 // - thorns of the armors hit the monster after each of its attacks;
 // - a monster uses its attacks in turn; HealEffect heals the monster itself.
 (function () {
@@ -86,6 +87,16 @@
     return floors;
   }
 
+  // Chance in percent of the strikes after the first, like
+  // MinesweeperCharacter.get_strike_chance() and get_avoid_chance(): always
+  // without points per tier, else 1 - avoid_factor ^ points, the points capped
+  // at max_avoid_points (player.json; same defaults as PlayerData).
+  function strikeChance(pointsPerTier, magicTiers, player) {
+    if (pointsPerTier <= 0) return 100;
+    const points = Math.min(pointsPerTier * magicTiers, toNumber(player.max_avoid_points, 10));
+    return Math.round((1 - Math.pow(toNumber(player.avoid_factor, 0.9), points)) * 100);
+  }
+
   // The reference player of a floor, its stats summed like
   // MinesweeperCharacter (equipment, hero passives, weapon or bare hands).
   function buildPlayer(entry, data) {
@@ -119,11 +130,12 @@
     const has = (type) => traits.some((trait) => trait.type === type);
     let strikes = 1;
     for (const trait of traits.filter((item) => item.type === "MultiStrikeTrait")) {
-      const chance = toNumber(trait.chance_per_tier);
-      const extra = toNumber(trait.strikes, 2) - 1;
-      // A chance per tier: counted when it is at least even with the tiers filled.
-      if (chance === 0 || chance * magicTiers >= 50) strikes += extra;
-      if (chance > 0) notes.push(`frappes multiples au hasard (${chance} % par palier de magie), comptées ${chance * magicTiers >= 50 ? "toujours" : "jamais"}`);
+      const points = toNumber(trait.points_per_tier);
+      const chance = strikeChance(points, magicTiers, base);
+      // Points per tier: counted when their chance is at least even with the tiers filled.
+      const counted = chance >= 50;
+      if (counted) strikes += toNumber(trait.strikes, 2) - 1;
+      if (points > 0) notes.push(`frappes multiples au hasard (${points} point${points > 1 ? "s" : ""} par palier de magie, ${chance} % avec ${magicTiers} palier${magicTiers > 1 ? "s" : ""}), comptées ${counted ? "toujours" : "jamais"}`);
     }
     let recovery = 0;
     for (const trait of traits.filter((item) => item.type === "RecoveryTrait")) recovery += toNumber(trait.turns, 1);
@@ -415,7 +427,7 @@
         "Combat sur place, à 1 contre 1, sans marche, esquive, parade ni comportements : les écarts sont listés dans chaque étage."));
   }
 
-  window.DungeonPunishment = { buildPlayer, buildMonster, floorTiers, fight, computePunishment, renderCard, state, loadData };
+  window.DungeonPunishment = { strikeChance, buildPlayer, buildMonster, floorTiers, fight, computePunishment, renderCard, state, loadData };
 
   const CMS = window.CMS;
   if (!CMS || !CMS.React) return;

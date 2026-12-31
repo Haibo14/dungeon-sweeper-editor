@@ -5,7 +5,7 @@
 //   player for each floor (hero, weapon, armors, tiers of magic filled) and the
 //   health it may lose to one monster of the floor, without and with an error.
 //   It is edited in the "Joueur de référence" collection.
-// - The preview of a monster (registered by budget-widget.js, which shows the
+// - The preview of a monster (entry-preview-widget.js, which shows the
 //   cards of window.DungeonPreviewCards) gets a "Punition" card: for each floor,
 //   a one-on-one fight of the monster at the tier of the floor against the
 //   reference player of the floor, once with the player striking first
@@ -387,7 +387,7 @@
     if (!rows.length) return h("div", { style: { color: "#777" } }, "Aucun étage dans le Donjon.");
     const over = rows.filter((row) => row.flawless.lost > row.player.maxLossFlawless || row.error.lost > row.player.maxLossError
       || row.flawless.outcome !== "won" || row.error.outcome !== "won").length;
-    return h("div", { className: "db-budget", style: { padding: "4px 0", overflowX: "auto" } },
+    return h("div", { className: "db-table", style: { padding: "4px 0", overflowX: "auto" } },
       hasReference ? null : h("div", { style: { color: OVER, marginBottom: "6px" } }, "Aucun joueur de référence : collection « Joueur de référence » vide, joueur à mains nues."),
       h("div", { role: "status", className: "db-summary", style: { fontWeight: "bold", color: over ? OVER : UNDER } },
         over ? `Punition : ${over} étage${over > 1 ? "s" : ""} sur ${rows.length} au-dessus de la cible` : `Punition : dans la cible aux ${rows.length} étages`),
@@ -439,7 +439,7 @@
       h("button", { type: "button", style: { marginTop: "8px" }, onClick: () => loadData() }, "Relire les données"));
   }
 
-  // A card in the preview of the monsters (see budget-widget.js).
+  // A card in the preview of the monsters (see entry-preview-widget.js).
   window.DungeonPreviewCards = window.DungeonPreviewCards ?? [];
   window.DungeonPreviewCards.push({
     kinds: ["monsters"],

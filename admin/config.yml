@@ -2093,6 +2093,21 @@ collections:
                 required: false
                 default: 1
                 hint: "1 point = 10 %, 3 = 27 %, 5 = 41 %, 10 = 65 % (chaque point multiplie la chance d'être touché par le facteur du joueur, 0,9). Vide = 1."
+          - name: "OneShotArtifactEffect"
+            label: "Passif : coup fatal (points)"
+            widget: "object"
+            hint: "Points de coup fatal, ajoutés à ceux de l'arme (total plafonné) : chance qu'un coup direct qui ne tue pas achève la cible. Jamais un boss."
+            fields:
+              - name: "amount"
+                label: "Points"
+                widget: "number"
+                value_type: "int"
+                min: 1
+                max: 10
+                step: 1
+                required: false
+                default: 1
+                hint: "1 point = 10 %, 3 = 27 %, 5 = 41 %, 10 = 65 % (chaque point multiplie la chance de ne pas achever la cible par le facteur du joueur, 0,9). Vide = 1."
           - name: "ParryArtifactEffect"
             label: "Passif : parade (points)"
             widget: "object"

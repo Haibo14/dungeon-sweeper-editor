@@ -507,9 +507,9 @@ collections:
             step: 0.01
             required: false
             default: 0.9
-            hint: "Chaque point d'esquive, de parade ou de blocage multiplie par ce facteur la chance d'être touché : chance d'éviter = 1 − facteur ^ points. Plus il est bas, plus chaque point compte. Vide = 0,9."
+            hint: "Chaque point d'esquive, de parade ou de blocage multiplie par ce facteur la chance d'être touché : chance d'éviter = 1 − facteur ^ points. Les points de coup fatal donnent leur chance de la même façon. Plus il est bas, plus chaque point compte. Vide = 0,9."
           - name: "max_avoid_points"
-            label: "Esquive, parade, blocage : points au plus"
+            label: "Esquive, parade, blocage, coup fatal : points au plus"
             widget: "number"
             value_type: "int"
             min: 1
@@ -517,7 +517,7 @@ collections:
             step: 1
             required: false
             default: 10
-            hint: "Plafond de chacune des trois, après tous les bonus et malus (10 points ≈ 65 % avec le facteur 0,9). Vide = 10."
+            hint: "Plafond de chacune des quatre, après tous les bonus et malus (10 points ≈ 65 % avec le facteur 0,9). Vide = 10."
           - name: "max_lasting_shield"
             label: "Bouclier permanent : cœurs au plus"
             widget: "number"
@@ -1033,21 +1033,6 @@ collections:
                 required: false
                 default: 1
                 hint: "Vide = 1."
-          - name: "OneShotTrait"
-            label: "Coup fatal"
-            widget: "object"
-            hint: "Après chaque coup direct (pas les ricochets, l'éclaboussure ni l'écho), une chance par palier de magie rempli de tuer la cible d'un coup, bouclier et résistance ignorés. Jamais sur un boss ; tirage lissé comme l'esquive."
-            fields:
-              - name: "chance_per_tier"
-                label: "Chance par palier (%)"
-                widget: "number"
-                value_type: "int"
-                min: 1
-                max: 100
-                step: 1
-                required: false
-                default: 10
-                hint: "Par palier de magie rempli, plafonnée à 100 %. Vide = 10."
           - name: "OpeningHitTrait"
             label: "Premier coup"
             widget: "object"
@@ -1163,7 +1148,7 @@ collections:
                 widget: "select"
                 required: false
                 default: "TARGETS"
-                hint: "Vide = cibles. Vulnérabilité : donnée par chaque coup direct du joueur (pas les ricochets ni la zone)."
+                hint: "Vide = cibles. Vulnérabilité : donnée par chaque coup direct du joueur (pas les ricochets ni la zone). Coup fatal : points donnant une chance de tuer la cible après chaque coup direct, calculée comme l'esquive (1 point ≈ 10 %, 2 ≈ 19 %, 3 ≈ 27 %) ; jamais un boss."
                 options:
                   - label: "Cibles"
                     value: "TARGETS"
@@ -1177,6 +1162,8 @@ collections:
                     value: "SHIELD_GAIN"
                   - label: "Parade"
                     value: "PARRY"
+                  - label: "Coup fatal"
+                    value: "ONE_SHOT"
               - name: "amount"
                 label: "Par palier rempli"
                 widget: "number"

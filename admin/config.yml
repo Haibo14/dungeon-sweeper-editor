@@ -5040,6 +5040,29 @@ collections:
             widget: "text"
             required: false
             hint: "Remplace la phrase sur téléphone et tablette, quand le geste change (« touche » au lieu de « clic gauche »). Vide = la même phrase. À changer aussi si la phrase change."
+      - name: "return_steps"
+        label: "Phrases au retour dans la salle"
+        label_singular: "Phrase au retour"
+        widget: "list"
+        required: false
+        allow_add: false
+        allow_remove: false
+        allow_duplicate: false
+        allow_reorder: false
+        collapsed: false
+        summary: "{{fields.text}}"
+        hint: "Dans l'ordre, la première fois que le joueur revient dans la salle depuis une autre. Vide dans une salle qui ne dit rien au retour."
+        fields:
+          - name: "text"
+            label: "Phrase"
+            widget: "text"
+            required: true
+            hint: "Texte de la bulle, en français. Court : la bulle prend la hauteur de la plus longue phrase de la salle."
+          - name: "touch_text"
+            label: "Phrase au tactile"
+            widget: "text"
+            required: false
+            hint: "Remplace la phrase sur téléphone et tablette, quand le geste change (« touche » au lieu de « clic gauche »). Vide = la même phrase. À changer aussi si la phrase change."
       - name: "combat_notes"
         label: "Phrases pendant le combat"
         label_singular: "Phrase de combat"

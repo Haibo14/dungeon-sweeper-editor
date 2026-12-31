@@ -507,9 +507,9 @@ collections:
             step: 0.01
             required: false
             default: 0.9
-            hint: "Chaque point d'esquive, de parade ou de blocage multiplie par ce facteur la chance d'être touché : chance d'éviter = 1 − facteur ^ points. Les points de coup fatal donnent leur chance de la même façon. Plus il est bas, plus chaque point compte. Vide = 0,9."
+            hint: "Chaque point d'esquive, de parade ou de blocage multiplie par ce facteur la chance d'être touché : chance d'éviter = 1 − facteur ^ points. Les points de coup fatal et de coups en plus donnent leur chance de la même façon. Plus il est bas, plus chaque point compte. Vide = 0,9."
           - name: "max_avoid_points"
-            label: "Esquive, parade, blocage, coup fatal : points au plus"
+            label: "Esquive, parade, blocage, coup fatal, coups en plus : points au plus"
             widget: "number"
             value_type: "int"
             min: 1
@@ -517,7 +517,7 @@ collections:
             step: 1
             required: false
             default: 10
-            hint: "Plafond de chacune des quatre, après tous les bonus et malus (10 points ≈ 65 % avec le facteur 0,9). Vide = 10."
+            hint: "Plafond de chacun des cinq, après tous les bonus et malus (10 points ≈ 65 % avec le facteur 0,9). Vide = 10."
           - name: "max_lasting_shield"
             label: "Bouclier permanent : cœurs au plus"
             widget: "number"
@@ -943,16 +943,16 @@ collections:
                 required: false
                 default: 2
                 hint: "Vide = 2."
-              - name: "chance_per_tier"
-                label: "Chance par palier (%)"
+              - name: "points_per_tier"
+                label: "Points par palier"
                 widget: "number"
                 value_type: "int"
                 min: 0
-                max: 100
+                max: 9
                 step: 1
                 required: false
                 default: 0
-                hint: "Chance des coups après le premier, par palier de magie rempli (plafond 100 %), un tirage lissé par tour. Vide ou 0 = toujours. Lames doubles : 20."
+                hint: "Points gagnés par palier de magie rempli, qui donnent la chance des coups après le premier, calculée comme l'esquive (2 points ≈ 19 %, 4 ≈ 34 %, 6 ≈ 47 %), un tirage lissé par tour. Vide ou 0 = toujours. Lames doubles : 2."
           - name: "RecoveryTrait"
             label: "Récupération"
             widget: "object"
